@@ -198,11 +198,11 @@
 <div id="kkLoginGate">
   <div id="kkLoginCard">
     <h2>KK OFFICE</h2>
-    <p>Secure Admin Sign In</p>
-    <input id="kkEmail" type="email" autocomplete="username" placeholder="Admin email">
+    <p>Secure Admin / Operator Sign In</p>
+    <input id="kkEmail" type="email" autocomplete="username" placeholder="Registered email">
     <input id="kkPassword" type="password" autocomplete="current-password" placeholder="Password">
     <button id="kkLoginBtn">LOGIN</button>
-    <div id="kkLoginMsg">Use your registered Admin account.</div>
+    <div id="kkLoginMsg">Use your registered Admin or Operator account.</div>
   </div>
 </div>
 <button id="kkLogoutBtn" type="button">Logout</button>
@@ -1012,6 +1012,7 @@
   }
 
   function createNewGroup() {
+    if (window.kkUserRole === "operator") return alert("Only Admin can create groups.");
     const gName = prompt("Enter New Group Name:");
     if (gName && gName.trim()) {
       const trimmed = gName.trim();
@@ -1025,6 +1026,7 @@
   }
 
   function deleteCurrentGroup() {
+    if (window.kkUserRole === "operator") return alert("Only Admin can delete groups.");
     if (Object.keys(db.groups).length <= 1) return alert('At least 1 Group required!');
     if (confirm(`⚠️ Confirm delete Group [ ${db.currentGroup} ]?`)) {
       delete db.groups[db.currentGroup];
@@ -1056,6 +1058,7 @@
   }
 
   function createNewWeek() {
+    if (window.kkUserRole === "operator") return alert("Only Admin can create weeks.");
     const wKey = prompt("Enter Next Week Range (DD/MM to DD/MM):", getSunSatWeekRange(new Date(Date.now() + 7*24*60*60*1000)));
     if (wKey && wKey.trim()) {
       const trimmed = wKey.trim();
@@ -1559,6 +1562,7 @@
 
   let qList = [], qIdx = 0, qMode = 'full';
   function openDispatcherModal(mode) {
+    if (window.kkUserRole === "operator" && mode !== "half") return alert("Operator can use Half Photo only.");
     const w = getActiveWeekData();
     qList = Object.keys(w.customers);
     if (!qList.length) return alert("No customers found!");
@@ -1588,12 +1592,14 @@
   }
 
   async function sendSingleCustomerPhoto(mode) {
+    if (window.kkUserRole === "operator" && mode !== "half") return alert("Operator can generate Half Photo only.");
     const w = getActiveWeekData();
     if (!w.active) return;
     await sendSingleCustomerPhotoDirect(w.active, mode);
   }
 
   async function downloadAllPhotosZip(mode) {
+    if (window.kkUserRole === "operator") return alert("ZIP export is available to Admin only.");
     const w = getActiveWeekData();
     const keys = Object.keys(w.customers);
     if (!keys.length) return alert("No customers!");
@@ -1688,6 +1694,7 @@
   }
 
   function exportFullJSON() {
+    if (window.kkUserRole === "operator") return alert("Backup is available to Admin only.");
     const a = document.createElement('a');
     a.href = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db));
     a.download = `KK_OFFICE_Backup_${getTodayDDMM().replace('/','-')}.json`;
@@ -1695,6 +1702,7 @@
   }
 
   function importJSONBackup(e) {
+    if (window.kkUserRole === "operator") return alert("Restore is available to Admin only.");
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
@@ -1717,10 +1725,27 @@
   };
 </script>
 
+<script>
+window.kkApplyRoleUI = function(role) {
+  const operator = role === "operator";
+  const hide = selectors => document.querySelectorAll(selectors).forEach(el => el.classList.toggle("hidden", operator));
+  hide("#tabReportBtn,#tabSheetBtn,#tabSettingsBtn,#reportView,#sheetView,#settingsView");
+  hide('button[onclick="createNewGroup()"],button[onclick="deleteCurrentGroup()"],button[onclick="createNewWeek()"],button[onclick="exportFullJSON()"],button[onclick*="importFileInput"]');
+  hide('button[onclick="sendSingleCustomerPhoto(\'full\')"],button[onclick="downloadAllPhotosZip(\'full\')"]');
+  hide('#mainEntryBox .summary-box');
+  hide('#bulkView button[onclick="downloadAllPhotosZip(\'full\')"]');
+  const group = document.getElementById("groupDropdown");
+  if (group) group.disabled = false;
+  const report = document.getElementById("reportModeSelect");
+  if (report && operator) report.value = "table";
+  if (operator) switchView("batch");
+};
+</script>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, collection, getDocs, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, collection, getDocs, setDoc, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBQiGvVc_XeEYRkGnZsPoHZRLk8rm1RTjY",
@@ -1749,19 +1774,26 @@ function setCloudStatus(message, color = "#fff") {
   if (cloudStatus) { cloudStatus.textContent = message; cloudStatus.style.color = color; }
 }
 
-// Serialize writes so simultaneous edits cannot overwrite an in-flight save.
+// Serialize writes. Operators can write only their assigned group document.
 window.kkCloudSave = (localDb) => {
   if (!cloudReady || !auth.currentUser) return Promise.resolve();
   const snapshot = JSON.parse(JSON.stringify(localDb));
   cloudSaveQueue = cloudSaveQueue.then(async () => {
     const uid = auth.currentUser && auth.currentUser.uid;
-    if (!uid) throw new Error("Admin session expired. Please log in again.");
-    const writes = Object.entries(snapshot.groups || {}).map(([name, groupData]) =>
+    if (!uid) throw new Error("Session expired. Please log in again.");
+    const operator = window.kkUserRole === "operator";
+    let groupEntries = Object.entries(snapshot.groups || {});
+    if (operator) {
+      const allowed = window.kkAssignedGroups || [];
+      groupEntries = groupEntries.filter(([name]) => allowed.includes(name));
+      if (groupEntries.length !== 1) throw new Error("Operator group access is not configured.");
+    }
+    const writes = groupEntries.map(([name, groupData]) =>
       setDoc(doc(firestore, "kkGroups", encodeURIComponent(name)), {
         name, data: groupData, updatedAt: Date.now(), updatedBy: uid
       })
     );
-    writes.push(setDoc(doc(firestore, "kkOfficeMeta", "state"), {
+    if (!operator) writes.push(setDoc(doc(firestore, "kkOfficeMeta", "state"), {
       currentGroup: snapshot.currentGroup || "Group 1",
       currentWeek: snapshot.currentWeek || "",
       updatedAt: Date.now()
@@ -1775,28 +1807,42 @@ window.kkCloudSave = (localDb) => {
   return cloudSaveQueue;
 };
 
-async function loadCloudData() {
+async function loadCloudData(profile) {
   setCloudStatus("☁️ Cloud: Loading...", "#fde68a");
-  const [groupSnap, metaSnap] = await Promise.all([
-    getDocs(collection(firestore, "kkGroups")),
-    getDoc(doc(firestore, "kkOfficeMeta", "state"))
-  ]);
+  const operator = profile.role === "operator";
+  let groupQuery;
+  if (operator) {
+    const allowed = Array.isArray(profile.groups) ? profile.groups.filter(Boolean) : [];
+    if (!allowed.length) throw new Error("No group is assigned to this Operator account.");
+    window.kkAssignedGroups = allowed;
+    groupQuery = query(collection(firestore, "kkGroups"), where("name", "in", allowed.slice(0, 10)));
+  } else {
+    window.kkAssignedGroups = [];
+    groupQuery = collection(firestore, "kkGroups");
+  }
+  const groupSnap = await getDocs(groupQuery);
   const groups = {};
   groupSnap.forEach(item => { const v = item.data(); if (v && v.name && v.data) groups[v.name] = v.data; });
-  if (Object.keys(groups).length) {
+  if (operator) {
+    const allowed = window.kkAssignedGroups;
+    const selected = allowed.find(name => groups[name]);
+    if (!selected) throw new Error("Assigned group data was not found in cloud.");
+    const merged = { currentGroup: selected, currentWeek: "", groups: { [selected]: groups[selected] } };
+    window.kkSetCloudDbSnapshot(merged);
+  } else if (Object.keys(groups).length) {
+    const metaSnap = await getDoc(doc(firestore, "kkOfficeMeta", "state"));
     const merged = { currentGroup: Object.keys(groups)[0], currentWeek: "", groups };
     if (metaSnap.exists()) Object.assign(merged, metaSnap.data());
     window.kkSetCloudDbSnapshot(merged);
   } else {
-    // Fresh project: seed the cloud with the blank starter database.
     cloudReady = true;
     await window.kkCloudSave(window.kkGetLocalDbSnapshot());
   }
   cloudReady = true;
-  setCloudStatus(Object.keys(groups).length ? "☁️ Cloud: Connected" : "☁️ Cloud: Initialized", "#bbf7d0");
+  setCloudStatus("☁️ Cloud: Connected", "#bbf7d0");
 }
 
-function showLogin(message = "Use your registered Admin account.") {
+function showLogin(message = "Use your registered Admin or Operator account.") {
   gate.style.display = "flex";
   mainApp.style.display = "none";
   logoutBtn.style.display = "none";
@@ -1808,10 +1854,14 @@ async function verifyAndEnter(user) {
   enterPromise = (async () => {
     setCloudStatus("☁️ Cloud: Checking account...", "#fde68a");
     const profileSnap = await getDoc(doc(firestore, "users", user.uid));
-    if (!profileSnap.exists()) throw new Error("Admin profile not found in Firestore users collection.");
+    if (!profileSnap.exists()) throw new Error("Account profile not found in Firestore users collection.");
     const profile = profileSnap.data();
-    if (profile.role !== "admin" || profile.active !== true) throw new Error("This account is not an active Admin.");
-    await loadCloudData();
+    if (!["admin", "operator"].includes(profile.role) || profile.active !== true) {
+      throw new Error("This account is not active or does not have access.");
+    }
+    window.kkUserRole = profile.role;
+    await loadCloudData(profile);
+    window.kkApplyRoleUI(profile.role);
     gate.style.display = "none";
     mainApp.style.display = "";
     logoutBtn.style.display = "block";
