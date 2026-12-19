@@ -1,0 +1,1921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>KK OFFICE - Admin Login Preview</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --primary: #0f172a;
+    --accent: #2563eb;
+    --success: #059669;
+    --danger: #dc2626;
+    --warning: #d97706;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #cbd5e1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; }
+  body { background-color: var(--bg); color: #0f172a; padding: 6px; }
+  .app-container { max-width: 820px; margin: 0 auto; }
+  
+  .header-bar {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: white; padding: 12px 14px; border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 4px 15px -3px rgba(15, 23, 42, 0.2); margin-bottom: 8px;
+  }
+  .header-bar h1 { font-size: 18px; font-weight: 900; letter-spacing: 0.5px; }
+
+  .control-panel {
+    background: #ffffff; border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 10px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .control-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .control-row label { font-size: 11.5px; font-weight: 800; color: #475569; }
+
+  .nav-tabs { display: flex; gap: 4px; margin-bottom: 8px; flex-wrap: wrap; }
+  .tab-btn {
+    flex: 1; min-width: 60px; padding: 7px 2px; border: none; border-radius: 8px;
+    background: #e2e8f0; color: #334155; font-weight: 800; font-size: 10.5px; cursor: pointer; text-align: center;
+  }
+  .tab-btn.active { background: #0f172a; color: white; }
+
+  .section-card {
+    background: var(--card); border-radius: 12px; padding: 12px;
+    border: 1px solid var(--border); margin-bottom: 8px;
+  }
+  input, select, textarea {
+    padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px;
+    font-size: 13px; outline: none; background: #fff; color: #0f172a; font-weight: 600;
+  }
+  .btn {
+    padding: 6px 12px; border: none; border-radius: 8px; font-weight: 700;
+    font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    user-select: none;
+  }
+  .btn-primary { background: #2563eb; color: white; }
+  .btn-success { background: #059669; color: white; }
+  .btn-warning { background: #d97706; color: white; }
+  .btn-danger { background: #dc2626; color: white; }
+  .btn-dark { background: #0f172a; color: white; }
+  .btn-outline { background: white; border: 1px solid var(--border); color: #0f172a; }
+  .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+  .type-pill-box { display: flex; gap: 6px; margin-bottom: 8px; justify-content: center; }
+  .type-pill {
+    flex: 1; padding: 8px; border: 1.5px solid var(--border); border-radius: 8px;
+    background: #fff; text-align: center; font-weight: 800; font-size: 13px; cursor: pointer;
+  }
+  .type-pill.active { background: #0f172a; color: white; border-color: #0f172a; }
+
+  .common-bar {
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 4px; margin-bottom: 6px; }
+  th, td { border: 1px solid var(--border); padding: 6px 4px; text-align: center; font-size: 12px; color: #0f172a; }
+  th { background-color: #f1f5f9; font-weight: 800; }
+  td input { width: 100%; padding: 4px 0; text-align: center; border: none; background: transparent; font-weight: 700; color: #0f172a; font-size: 13px; }
+  td input:focus { background: #fef08a; border-radius: 4px; }
+  .red-text { color: var(--danger); font-weight: 800; }
+
+  .summary-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-top: 6px; }
+  .summary-line { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; font-size: 12px; font-weight: 700; }
+  .summary-line.total { border-top: 2px solid #0f172a; margin-top: 6px; padding-top: 6px; font-weight: 900; font-size: 15px; }
+
+  .report-box-card { background: #ffffff; border: 2px solid #0f172a; border-radius: 12px; padding: 14px; margin-top: 6px; display: inline-block; min-width: 480px; }
+  .report-title { text-align: center; font-size: 18px; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; }
+  .report-sub { text-align: center; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 10px; border-bottom: 2px solid #0f172a; padding-bottom: 6px; }
+
+  .report-table th:first-child, .report-table td:first-child {
+    width: 1%;
+    white-space: nowrap;
+    padding-left: 10px;
+    padding-right: 10px;
+    text-align: left;
+  }
+
+  .bulk-card { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; background: #fff; }
+
+  #dispatcherModal {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.75); display: flex; align-items: center; justify-content: center; z-index: 99999; padding: 12px;
+  }
+  .dispatch-card { background: #ffffff; border-radius: 14px; padding: 18px; width: 100%; max-width: 350px; text-align: center; }
+
+  /* Receipt Styling */
+  #slipToCaptureWrapper { position: absolute; left: -9999px; top: -9999px; }
+  #slipToCapture {
+    background: #ffffff; width: 390px; padding: 18px 14px;
+    border-radius: 14px; border: 2px solid #0f172a !important; color: #0f172a !important;
+  }
+  .clean-header { text-align: center; padding-bottom: 8px; border-bottom: 2px solid #e2e8f0; margin-bottom: 8px; }
+  .clean-header .font-title { font-size: 20px; font-weight: 900; color: #0f172a !important; letter-spacing: 1px; }
+  .clean-header .sub-meta { font-size: 11px; color: #475569 !important; font-weight: 600; }
+  .clean-cust-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 10px; margin-top: 6px; text-align: center; }
+  .clean-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+  .clean-table th { background: #f1f5f9; color: #0f172a !important; font-size: 11px; font-weight: 900; padding: 6px 2px; border: 1px solid #e2e8f0; }
+  .clean-table td { padding: 6px 2px; border: 1px solid #e2e8f0; font-size: 12px; font-weight: 700; color: #0f172a !important; text-align: center; }
+  .clean-footer { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; font-size: 12px; font-weight: 700; }
+  .clean-footer div { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .clean-footer .final-net-row { border-top: 2px dashed #0f172a; margin-top: 6px; padding-top: 6px; font-size: 16px; font-weight: 900; }
+
+  /* Ledger Balance Sheet Style */
+  .ledger-sheet-box { background: #ffffff; border: 2px solid #0f172a; border-radius: 12px; padding: 12px; margin-top: 6px; width: 440px; margin: 0 auto; }
+  .ledger-header { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 2px solid #0f172a; text-align: center; font-weight: 900; font-size: 13px; text-transform: uppercase; padding-bottom: 6px; }
+  .ledger-header div:first-child { border-right: 1.5px solid #cbd5e1; }
+  .ledger-grid { display: grid; grid-template-columns: 1fr 1fr; min-height: 380px; }
+  .ledger-col { padding: 8px; }
+  .ledger-col:first-child { border-right: 1.5px solid #cbd5e1; }
+  .ledger-item { font-size: 12px; font-weight: 700; padding: 3px 0; border-bottom: 1px dashed #f1f5f9; display: flex; justify-content: space-between; }
+
+  .hidden { display: none !important; }
+  .empty-state { text-align: center; padding: 20px 10px; color: #64748b; font-size: 13px; }
+
+  /* Modern responsive interface refresh */
+  :root {
+    --primary:#111827; --accent:#2563eb; --success:#059669;
+    --danger:#dc2626; --warning:#d97706; --bg:#f3f6fb;
+    --card:#ffffff; --border:#dbe3ef;
+  }
+  body { background:linear-gradient(145deg,#eef3fb 0%,#f8fafc 48%,#edf2f8 100%); padding:12px; }
+  .app-container { max-width:980px; }
+  .header-bar {
+    background:linear-gradient(120deg,#101827 0%,#183b72 58%,#2563eb 100%);
+    border:1px solid rgba(255,255,255,.16); border-radius:18px;
+    padding:20px 16px; margin-bottom:14px;
+    box-shadow:0 12px 30px rgba(15,23,42,.16);
+  }
+  .header-bar h1 { font-size:clamp(20px,4vw,28px); letter-spacing:1.2px; }
+  .control-panel,.section-card {
+    border:1px solid rgba(203,213,225,.85); border-radius:16px;
+    box-shadow:0 5px 18px rgba(15,23,42,.055); padding:14px; margin-bottom:12px;
+  }
+  .nav-tabs { gap:7px; margin-bottom:12px; }
+  .tab-btn { border-radius:11px; padding:10px 7px; font-size:11px; transition:.18s ease; }
+  .tab-btn.active { background:linear-gradient(135deg,#111827,#1d4ed8); box-shadow:0 5px 12px rgba(37,99,235,.2); }
+  .btn { border-radius:10px; padding:8px 13px; transition:transform .15s ease,filter .15s ease; }
+  .btn:active,.tab-btn:active { transform:scale(.98); }
+  input,select,textarea { border-radius:10px; min-height:34px; }
+  table { border-radius:10px; overflow:hidden; }
+  th { background:#eaf0f8; }
+  .summary-box,.common-bar { border-radius:12px; }
+  .report-box-card { border:1px solid #cbd5e1; border-radius:16px; box-shadow:0 8px 22px rgba(15,23,42,.08); }
+  .report-title { letter-spacing:.8px; }
+  .bulk-card { border-radius:12px; padding:11px 12px; box-shadow:0 2px 8px rgba(15,23,42,.04); }
+  @media (max-width:600px) {
+    body { padding:7px; }
+    .header-bar { padding:16px 12px; border-radius:14px; }
+    .section-card,.control-panel { padding:10px; border-radius:13px; }
+    .tab-btn { min-width:calc(25% - 6px); flex:1 1 calc(25% - 6px); }
+    th,td { font-size:11px; padding:6px 3px; }
+    .report-box-card { min-width:0; width:100%; }
+  }
+
+</style>
+</head>
+<body>
+
+<style>
+  #kkLoginGate{position:fixed;inset:0;z-index:1000000;background:linear-gradient(145deg,#0f172a,#1d4ed8);display:flex;align-items:center;justify-content:center;padding:20px}
+  #kkLoginCard{width:100%;max-width:390px;background:#fff;border-radius:20px;padding:26px;box-shadow:0 20px 60px #0005}
+  #kkLoginCard h2{text-align:center;color:#0f172a;font-size:24px;margin-bottom:6px}
+  #kkLoginCard p{text-align:center;color:#64748b;font-size:13px;margin-bottom:20px}
+  #kkLoginCard input{width:100%;padding:12px;margin:7px 0}
+  #kkLoginBtn{width:100%;padding:13px;margin-top:10px;background:#2563eb;color:#fff;border:0;border-radius:10px;font-weight:800}
+  #kkLoginMsg{font-size:12px;color:#dc2626;min-height:18px;margin-top:10px;text-align:center}
+  #kkLogoutBtn{position:fixed;right:12px;top:12px;z-index:99998;background:#dc2626;color:#fff;border:0;border-radius:9px;padding:8px 12px;font-weight:800;display:none}
+</style>
+<div id="kkLoginGate">
+  <div id="kkLoginCard">
+    <h2>KK OFFICE</h2>
+    <p>Secure Admin / Operator Sign In</p>
+    <input id="kkEmail" type="email" autocomplete="username" placeholder="Registered email">
+    <input id="kkPassword" type="password" autocomplete="current-password" placeholder="Password">
+    <button id="kkLoginBtn">LOGIN</button>
+    <div id="kkLoginMsg">Use your registered Admin or Operator account.</div>
+  </div>
+</div>
+<button id="kkLogoutBtn" type="button">Logout</button>
+
+
+<div class="app-container">
+  
+  <div class="header-bar">
+    <h1>KK OFFICE</h1>
+    <div id="kkCloudStatus" role="status" aria-live="polite" style="display:block;font-size:12px;font-weight:800;margin:6px auto 0;padding:5px 10px;border-radius:8px;background:#0f172a;color:#fde68a;text-align:center;">☁️ Cloud: Connecting...</div>
+  </div>
+
+  <div class="control-panel">
+    <div class="control-row">
+      <div style="display:flex; align-items:center; gap:4px; flex:1;">
+        <label>Group:</label>
+        <select id="groupDropdown" onchange="onGroupChange()" style="flex:1; font-weight:800;"></select>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="createNewGroup()">+ Group</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteCurrentGroup()">Delete</button>
+    </div>
+
+    <div class="control-row">
+      <div style="display:flex; align-items:center; gap:4px; flex:1;">
+        <label>Week:</label>
+        <select id="weekDropdown" onchange="onWeekChange()" style="flex:1; font-weight:800;"></select>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="createNewWeek()">+ Week</button>
+      <button class="btn btn-primary btn-sm" onclick="exportFullJSON()">💾 Backup</button>
+      <input type="file" id="importFileInput" style="display:none;" onchange="importJSONBackup(event)" accept=".json">
+      <button class="btn btn-warning btn-sm" onclick="document.getElementById('importFileInput').click()">📂 Restore</button>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="tab-btn active" id="tabBatchBtn" onclick="switchView('batch')">Batch</button>
+    <button class="tab-btn" id="tabCustomerBtn" onclick="switchView('customer')">Contacts</button>
+    <button class="tab-btn" id="tabEntryBtn" onclick="switchView('entry')">Single</button>
+    <button class="tab-btn" id="tabReportBtn" onclick="switchView('report')">📅 Report</button>
+    <button class="tab-btn" id="tabBulkBtn" onclick="switchView('bulk')">🚀 All</button>
+    <button class="tab-btn" id="tabSheetBtn" onclick="switchView('sheet')">📊 Sheet</button>
+    <button class="tab-btn" id="tabSettingsBtn" onclick="switchView('settings')">⚙️ Set</button>
+  </div>
+
+  <!-- VIEW 1: BATCH ENTRY -->
+  <div id="batchView">
+    <div class="section-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <span style="font-size:12px; font-weight:800; color:#1e3a8a;">Select Type:</span>
+        <div style="display:flex; align-items:center; gap:4px;">
+          <label style="font-size:11px; font-weight:800;">Date (DD/MM):</label>
+          <input type="text" id="batchDateInput" placeholder="DD/MM" style="width:65px; text-align:center; font-weight:800; padding:3px 4px;">
+        </div>
+      </div>
+
+      <div class="type-pill-box">
+        <div class="type-pill active" id="pillK" onclick="selectBatchType('K')">K (Kalyan)</div>
+        <div class="type-pill" id="pillM" onclick="selectBatchType('M')">M (Main Bazar)</div>
+        <div class="type-pill" id="pillS" onclick="selectBatchType('S')">S (Sridevi)</div>
+        <div class="type-pill" id="pillSN" onclick="selectBatchType('SN')">SN (Sridevi Night)</div>
+      </div>
+
+      <div class="common-bar">
+        <span style="font-size:11px; font-weight:800; color:#1e3a8a;">Common No:</span>
+        <input type="text" id="commonNoInput" placeholder="No." style="width:65px; text-align:center; font-weight:800; border:1.5px solid #2563eb;">
+        <button class="btn btn-primary btn-sm" onclick="applyCommonNumberToAll()">Fill to All</button>
+        <button class="btn btn-danger btn-sm" onclick="clearBatchInputs()">Clear</button>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width:26%; text-align:left; padding-left:4px;">Customer</th>
+            <th style="width:16%;">No.</th>
+            <th style="width:22%;">SLIP</th>
+            <th style="width:18%; color:var(--danger);">JODI</th>
+            <th style="width:18%;">PANA</th>
+          </tr>
+        </thead>
+        <tbody id="batchTbody"></tbody>
+      </table>
+
+      <button class="btn btn-success btn-sm" id="btnSaveBatch" style="width:100%; padding:12px; font-size:14px; font-weight:900; margin-top:6px;" onclick="saveAllCustomersBatch()">
+        Save All Customers
+      </button>
+    </div>
+  </div>
+
+  <!-- VIEW 2: CONTACTS -->
+  <div id="customerView" class="hidden">
+    <div class="section-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-size:13px; font-weight:900; color:#1e3a8a;">Customer Contacts & Edit Name</span>
+        <button class="btn btn-primary btn-sm" onclick="addContactRows()">+ Add Row</button>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width:12%;">#</th>
+            <th style="width:55%;">Customer Name</th>
+            <th style="width:33%;">Action</th>
+          </tr>
+        </thead>
+        <tbody id="contactTableBody"></tbody>
+      </table>
+
+      <button class="btn btn-success btn-sm" style="width:100%; padding:10px; font-size:13px; font-weight:800; margin-top:6px;" onclick="saveContactTable()">
+        Save / Add New Contacts
+      </button>
+    </div>
+  </div>
+
+  <!-- VIEW 3: SINGLE BILL -->
+  <div id="entryView" class="hidden">
+    <div class="section-card">
+      <div style="display:flex; gap:4px; margin-bottom:6px;">
+        <input type="text" id="custSearchInput" placeholder="Search Customer..." oninput="onFilterCustomerSearch()" style="flex:1; border:1.5px solid #2563eb;">
+      </div>
+
+      <div class="form-row">
+        <select id="customerDropdown" onchange="onSelectCustomer()" style="flex:2; font-weight:800;"></select>
+        <button class="btn btn-danger btn-sm" onclick="deleteCurrentCustomer()">Delete</button>
+      </div>
+    </div>
+
+    <div id="noCustomerBox" class="section-card empty-state hidden">
+      <h3>No Customers in this Group</h3>
+    </div>
+
+    <div id="mainEntryBox" class="section-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:4px;">
+        <span style="font-weight:800; font-size:12px;">Customer: <b id="lblCustActiveName"></b></span>
+        <div style="display:flex; gap:4px;">
+          <button class="btn btn-outline btn-sm" onclick="instantAddSortedRow('S')">+ S</button>
+          <button class="btn btn-outline btn-sm" onclick="instantAddSortedRow('K')">+ K</button>
+          <button class="btn btn-outline btn-sm" onclick="instantAddSortedRow('SN')">+ SN</button>
+          <button class="btn btn-outline btn-sm" onclick="instantAddSortedRow('M')">+ M</button>
+          <button class="btn btn-danger btn-sm" onclick="clearCustomerRows()">Clear</button>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width:16%;">Date</th>
+            <th style="width:14%;">Type</th>
+            <th style="width:18%;">No.</th>
+            <th style="width:20%;">SLIP</th>
+            <th style="width:16%; color:var(--danger);">JODI</th>
+            <th style="width:16%;">PANA</th>
+            <th style="width:6%;">✕</th>
+          </tr>
+        </thead>
+        <tbody id="rowsTbody"></tbody>
+      </table>
+
+      <div class="summary-box">
+        <div class="summary-line">
+          <span>Old Balance:</span>
+          <div style="display:flex; gap:3px;">
+            <button class="btn btn-outline btn-sm" onclick="toggleSign('oldBalInput')">+/-</button>
+            <input type="number" id="oldBalInput" value="0" style="width:75px; text-align:right;" oninput="onDataChanged()">
+          </div>
+        </div>
+        <div class="summary-line">
+          <span>Today Slip:</span>
+          <span id="txtTotalSlip">0</span>
+        </div>
+        <div class="summary-line">
+          <span>Commission (<input type="number" id="commRateInput" value="17" style="width:40px; text-align:center;" oninput="onDataChanged()">%):</span>
+          <span id="txtCommAmount" style="color:var(--danger);">-0</span>
+        </div>
+        <div class="summary-line">
+          <span>Net Slip:</span>
+          <span id="txtAfterComm">0</span>
+        </div>
+        <div class="summary-line red-text">
+          <span>Jodi (<span id="txtJodiQty">0</span> x <input type="number" id="jodiRateInput" value="80" style="width:40px; text-align:center;" oninput="onDataChanged()">):</span>
+          <span id="txtJodiPayout">-0</span>
+        </div>
+        <div class="summary-line">
+          <span>Pana (<span id="txtPanaQty">0</span> x <input type="number" id="panaRateInput" value="100" style="width:40px; text-align:center;" oninput="onDataChanged()">):</span>
+          <span id="txtPanaPayout">-0</span>
+        </div>
+        <div class="summary-line" style="background:#f1f5f9; padding:4px 6px; border-radius:6px; margin:4px 0;">
+          <span style="font-weight:800; color:#1e3a8a;">Cash Given / Jama:</span>
+          <div style="display:flex; gap:3px;">
+            <button class="btn btn-outline btn-sm" onclick="toggleSign('cashInput')">+/-</button>
+            <input type="number" id="cashInput" value="0" style="width:75px; text-align:right; font-weight:800;" oninput="onDataChanged()">
+          </div>
+        </div>
+        <div class="summary-line total" style="justify-content:space-between;">
+          <span>FINAL NET BALANCE:</span>
+          <span id="txtFinalNet" style="text-align:right;">0</span>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:6px; margin-top:8px;">
+        <button class="btn btn-warning" style="flex:1; padding:8px;" onclick="sendSingleCustomerPhoto('half')">
+          📲 Half Photo
+        </button>
+        <button class="btn btn-success" style="flex:1; padding:8px;" onclick="sendSingleCustomerPhoto('full')">
+          📑 Full Bill
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 4: 📅 DAY REPORT -->
+  <div id="reportView" class="hidden">
+    <div class="section-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+        <div style="display:flex; align-items:center; gap:6px;">
+          <h2 style="font-size:14px; font-weight:900; color:#1e3a8a;">📅 Report</h2>
+          <select id="reportModeSelect" onchange="renderDayReport()" style="font-weight:800; padding:3px 6px; font-size:11px;">
+            <option value="table" selected>1. Customer Detail Table</option>
+            <option value="all_groups_summary">2. All Groups Totals Summary (K, M, S, SN)</option>
+          </select>
+        </div>
+        <div style="display:flex; align-items:center; gap:4px;">
+          <input type="text" id="reportDateInput" placeholder="DD/MM" style="width:65px; text-align:center; font-weight:800;" oninput="renderDayReport()">
+          <button class="btn btn-success btn-sm" onclick="shareDayReportPhoto()">📸 Share Full HD</button>
+        </div>
+      </div>
+
+      <div id="dayReportCaptureArea">
+        <div id="reportTableModeContainer">
+          <div class="report-box-card">
+            <div class="report-title" id="reportGroupTitle">CNG - DAILY SLIP REPORT</div>
+            <div class="report-sub" id="reportDateWeekMeta">Date: 10/09 | Week: 06/09 to 12/09</div>
+            <table class="report-table" style="font-size:11.5px;">
+              <thead>
+                <tr>
+                  <th style="text-align:left; padding-left:8px;">Customer</th>
+                  <th>K</th>
+                  <th>M</th>
+                  <th>S</th>
+                  <th>SN</th>
+                  <th style="background:#f1f5f9;">TOTAL</th>
+                </tr>
+              </thead>
+              <tbody id="dayReportTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="reportAllGroupsSummaryContainer" class="hidden">
+          <div class="report-box-card" style="width: 100%;">
+            <div class="report-title">ALL GROUPS TOTALS SUMMARY</div>
+            <div class="report-sub" id="reportAllGroupsSubMeta">Date: 10/09</div>
+            <div style="overflow-x:auto;">
+              <table style="font-size:11px;">
+                <thead>
+                  <tr>
+                    <th style="text-align:left; padding-left:6px;">Group Name</th>
+                    <th>K (Kalyan)</th>
+                    <th>M (Main Bazar)</th>
+                    <th>S (Sridevi)</th>
+                    <th>SN (Sridevi Night)</th>
+                    <th style="background:#f1f5f9;">TOTAL</th>
+                  </tr>
+                </thead>
+                <tbody id="allGroupsSummaryTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 5: BULK ALL CUSTOMERS -->
+  <div id="bulkView" class="hidden">
+    <div class="section-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <h2 style="font-size:13px;">Customers List (<span id="bulkGroupLabel"></span>)</h2>
+        <button class="btn btn-dark btn-sm" onclick="downloadAllPhotosZip('full')">ZIP</button>
+      </div>
+
+      <div style="display:flex; gap:6px; margin-bottom:8px;">
+        <button class="btn btn-warning" style="flex:1; padding:9px; font-weight:900;" onclick="openDispatcherModal('half')">⚡ 1-Click (Half)</button>
+        <button class="btn btn-success" style="flex:1; padding:9px; font-weight:900;" onclick="openDispatcherModal('full')">⚡ 1-Click (Full)</button>
+      </div>
+
+      <div id="bulkCustomerList"></div>
+    </div>
+  </div>
+
+  <!-- VIEW 6: BALANCE SHEET -->
+  <div id="sheetView" class="hidden">
+    <div class="section-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <h2 style="font-size:13px;">📊 Final Balance Sheet</h2>
+        <div style="display:flex; gap:4px;">
+          <button class="btn btn-success btn-sm" onclick="exportSheetToExcel()">📥 Export Excel</button>
+          <button class="btn btn-primary btn-sm" onclick="shareBalanceSheetPhoto()">📸 Share</button>
+        </div>
+      </div>
+
+      <div class="ledger-sheet-box" id="fullSheetToCapture">
+        <div class="ledger-header">
+          <div id="sheetDateHeader">19/09/2026</div>
+          <div id="sheetGroupHeader">MNR</div>
+        </div>
+        <div class="ledger-grid">
+          <div class="ledger-col" id="ledgerPlusCol"></div>
+          <div class="ledger-col" id="ledgerMinusCol"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 7: ⚙️ SETTINGS -->
+  <div id="settingsView" class="hidden">
+    <div class="section-card" style="padding: 6px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <h2 style="font-size:12px; font-weight:900; color:#1e3a8a;">⚙️ Settings</h2>
+        <span style="font-size:10px; font-weight:800; color:#059669;">Auto-Save</span>
+      </div>
+
+      <div class="common-bar" style="padding:4px; margin-bottom:6px;">
+        <span style="font-size:10.5px; font-weight:800;">Fill All:</span>
+        <input type="number" id="quickComm" placeholder="Comm%" style="width:55px; padding:2px; font-size:11px;">
+        <input type="number" id="quickJodi" placeholder="Jodi" style="width:55px; padding:2px; font-size:11px;">
+        <input type="number" id="quickPana" placeholder="Pana" style="width:55px; padding:2px; font-size:11px;">
+        <button class="btn btn-primary btn-sm" onclick="applyQuickFillSettings()">Apply</button>
+      </div>
+
+      <div style="overflow-x:auto; max-height: 250px;">
+        <table style="min-width:500px; font-size:11px;">
+          <thead>
+            <tr>
+              <th style="width:25%; text-align:left; padding-left:4px;">Customer</th>
+              <th style="width:12%;">Comm</th>
+              <th style="width:12%;">Jodi</th>
+              <th style="width:12%;">Pana</th>
+              <th style="width:15%;">Old Bal</th>
+              <th style="width:15%;">Cash</th>
+              <th style="width:9%;">Net</th>
+            </tr>
+          </thead>
+          <tbody id="lineSettingsTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- 1-CLICK DISPATCHER MODAL -->
+<div id="dispatcherModal" class="hidden">
+  <div class="dispatch-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <span style="font-weight:800; font-size:13px;">WhatsApp Fast Sender</span>
+      <button class="btn btn-danger btn-sm" onclick="closeDispatcherModal()">✕</button>
+    </div>
+    <div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid var(--border); margin-bottom:12px;">
+      <div style="font-size:11px; font-weight:800; color:#475569;" id="dProgressText">Customer 1 of 5</div>
+      <h3 style="font-size:18px; font-weight:900; margin:6px 0;" id="dCustName">Customer Name</h3>
+      <div style="font-size:13px; font-weight:700;" id="dCustPhone">Mob: -</div>
+    </div>
+    
+    <button class="btn btn-success" id="dSendBtn" style="width:100%; padding:12px; font-size:14px; font-weight:800; border-radius:8px;" onclick="dispatchCurrentStep()">
+      Send Photo & Next
+    </button>
+    <div style="display:flex; justify-content:space-between; margin-top:10px;">
+      <button class="btn btn-outline btn-sm" onclick="skipDispatchStep(-1)">Prev</button>
+      <button class="btn btn-outline btn-sm" onclick="skipDispatchStep(1)">Skip</button>
+    </div>
+  </div>
+</div>
+
+<!-- HIDDEN RECEIPT WRAPPER -->
+<div id="slipToCaptureWrapper">
+  <div id="slipToCapture">
+    <div class="clean-header">
+      
+      <div class="sub-meta" id="billDate"></div>
+      <div class="clean-cust-box">
+        <span id="billCustName"></span>
+      </div>
+    </div>
+    
+    <table class="clean-table">
+      <thead>
+        <tr>
+          <th>DATE</th>
+          <th>TYPE</th>
+          <th>NO</th>
+          <th>SLIP</th>
+          <th style="color:#dc2626;">JODI</th>
+          <th>PANA</th>
+        </tr>
+      </thead>
+      <tbody id="billItemsTbody"></tbody>
+    </table>
+
+    <div class="clean-footer" id="billFullSummarySection">
+      <div><span>Total Slip</span> <span id="bTotalSlip" style="font-weight:800;"></span></div>
+      <div><span>Commission (<span id="bCommRate"></span>%)</span> <span id="bCommAmt" style="color:#dc2626; font-weight:800;"></span></div>
+      <div style="font-weight:800;"><span>Net Slip</span> <span id="bAfterComm"></span></div>
+      <div style="color:#dc2626; font-weight:800;"><span>Jodi (<span id="bJodiQty"></span> x <span id="bJodiRate"></span>)</span> <span id="bJodiAmt"></span></div>
+      <div><span>Pana (<span id="bPanaQty"></span> x <span id="bPanaRate"></span>)</span> <span id="bPanaAmt" style="font-weight:800;"></span></div>
+      <div id="bCashRow"><span>Cash Given / Jama</span> <span id="bCashAmt" style="color:#2563eb; font-weight:800;"></span></div>
+      <div><span>Old Balance</span> <span id="bOldBal" style="font-weight:800;"></span></div>
+      <div class="final-net-row">
+        <span>FINAL BALANCE</span> <span id="bFinalBal"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function getTodayDDMM() {
+    const d = new Date();
+    const day = String(d.getDate()).padStart(2, '0');
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    return `${day}/${month}`;
+  }
+
+  function getSunSatWeekRange(d = new Date()) {
+    const curr = new Date(d);
+    const day = curr.getDay();
+    const sun = new Date(curr.setDate(curr.getDate() - day));
+    const sat = new Date(curr.setDate(curr.getDate() - day + 6));
+    const f = (dt) => `${String(dt.getDate()).padStart(2,'0')}/${String(dt.getMonth()+1).padStart(2,'0')}`;
+    return `${f(sun)} to ${f(sat)}`;
+  }
+
+  function toggleSign(elemId) {
+    const el = document.getElementById(elemId);
+    let val = Number(el.value) || 0;
+    el.value = -val;
+    onDataChanged();
+  }
+
+  const initialWeekLabel = getSunSatWeekRange();
+  let currentBatchType = 'K';
+  let isSavingBatch = false;
+  let saveTimer = null;
+
+  const DB_KEY = "kkOfficeFreshLocal_v1";
+  let db = {
+    currentGroup: "Group 1",
+    currentWeek: initialWeekLabel,
+    groups: {
+      "Group 1": {
+        weeks: { [initialWeekLabel]: { active: null, customers: {} } }
+      }
+    }
+  };
+  // Restore the last cloud-loaded/local snapshot before the interface is rendered.
+  try {
+    const savedDb = localStorage.getItem(DB_KEY);
+    if (savedDb) {
+      const parsedDb = JSON.parse(savedDb);
+      if (parsedDb && parsedDb.groups && typeof parsedDb.groups === "object") db = parsedDb;
+    }
+  } catch (error) { console.warn("Could not restore saved KK OFFICE data", error); }
+
+  // Expose a read-only snapshot source for Firebase initialization (no old GOA data is imported).
+  window.kkGetLocalDbSnapshot = () => JSON.parse(JSON.stringify(db));
+  // Apply Firestore data to the live in-memory database without reloading the page.
+  window.kkSetCloudDbSnapshot = (snapshot) => {
+    if (snapshot && snapshot.groups && typeof snapshot.groups === "object") {
+      db = snapshot;
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+      refreshAllUI();
+    }
+  };
+
+  function scheduleStorageWrite() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+      if (window.kkCloudSave) window.kkCloudSave(db);
+    }, 120);
+  }
+
+  function saveDBImmediate() {
+    localStorage.setItem(DB_KEY, JSON.stringify(db));
+    if (window.kkCloudSave) window.kkCloudSave(db);
+  }
+
+  const typeOrderRank = { 'S': 1, 'K': 2, 'SN': 3, 'M': 4 };
+
+  /* 📅 CHRONOLOGICAL & EXACT STRICT SORTING (SUPPORTING MULTI-MONTH TRANSITION) */
+  function sortRowsByStrictOrder(rows) {
+    if (!rows || !rows.length) return rows;
+    return rows.sort((a, b) => {
+      const parseDate = (str) => {
+        const parts = (str || '').trim().split('/');
+        if (parts.length === 2) {
+          return parseInt(parts[1]) * 100 + parseInt(parts[0]);
+        }
+        return 0;
+      };
+      const dateValA = parseDate(a.date);
+      const dateValB = parseDate(b.date);
+
+      if (dateValA !== dateValB) {
+        return dateValA - dateValB;
+      }
+      const rankA = typeOrderRank[(a.type || '').toUpperCase()] || 99;
+      const rankB = typeOrderRank[(b.type || '').toUpperCase()] || 99;
+      return rankA - rankB;
+    });
+  }
+
+
+  /* 4K-width PNG capture for reports, slips and sheets. */
+  async function captureHD(node, targetWidth = 1920) {
+    if (!node) throw new Error("Image area not found.");
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const rect = node.getBoundingClientRect();
+    const sourceWidth = Math.max(1, rect.width || node.scrollWidth || 1);
+    const scale = Math.max(1, targetWidth / sourceWidth);
+    const canvas = await html2canvas(node, {
+      scale,
+      backgroundColor: "#ffffff",
+      useCORS: true,
+      allowTaint: false,
+      logging: false,
+      imageTimeout: 20000,
+      scrollX: 0,
+      scrollY: 0,
+      windowWidth: Math.max(document.documentElement.clientWidth, node.scrollWidth, sourceWidth),
+      windowHeight: Math.max(document.documentElement.clientHeight, node.scrollHeight, rect.height),
+      onclone: clonedDoc => {
+        const clonedNode = clonedDoc.getElementById(node.id);
+        if (clonedNode) {
+          clonedNode.style.overflow = "visible";
+          clonedNode.style.maxWidth = "none";
+        }
+        /* Hide date/week/time headers in the exported picture only. */
+        clonedDoc.querySelectorAll('.report-sub, #billDate, #sheetDateHeader, .export-date-time, .report-date-time, [data-export-hide="date-time"]').forEach(el => { el.style.display = 'none'; });
+      }
+    });
+    return canvas;
+  }
+
+  function canvasToPngBlob(canvas) {
+    return new Promise((resolve, reject) => {
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("PNG image could not be created.")), "image/png");
+    });
+  }
+
+  async function shareOrDownloadPng(canvas, filename) {
+    const blob = await canvasToPngBlob(canvas);
+    const file = new File([blob], filename, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return; }
+      catch (err) { if (err && err.name === "AbortError") return; }
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  /* 📅 DAY REPORT (BOTH TABLE & ALL GROUPS SUMMARY) */
+  function renderDayReport() {
+    const targetDate = document.getElementById('reportDateInput').value.trim() || getTodayDDMM();
+    const mode = document.getElementById('reportModeSelect').value;
+
+    document.getElementById('reportTableModeContainer').classList.toggle('hidden', mode !== 'table');
+    document.getElementById('reportAllGroupsSummaryContainer').classList.toggle('hidden', mode !== 'all_groups_summary');
+
+    document.getElementById('reportGroupTitle').innerText = `${db.currentGroup} - DAILY SLIP REPORT`;
+    document.getElementById('reportDateWeekMeta').innerText = `Date: ${targetDate} | Week: ${db.currentWeek}`;
+
+    const w = getActiveWeekData();
+    const custKeys = Object.keys(w.customers);
+
+    if (mode === 'table') {
+      const tbody = document.getElementById('dayReportTableBody');
+      tbody.innerHTML = '';
+      if (!custKeys.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="padding:15px; color:#64748b;">No customers in this group.</td></tr>';
+        return;
+      }
+      let gTotK = 0, gTotM = 0, gTotS = 0, gTotSN = 0, gGrandTot = 0;
+      custKeys.forEach(cName => {
+        const c = w.customers[cName];
+        const rows = (c.rows || []).filter(r => (r.date || '').trim() === targetDate);
+        let kVal = 0, mVal = 0, sVal = 0, snVal = 0;
+        rows.forEach(r => {
+          const t = (r.type || '').toUpperCase();
+          const slipNum = Number(r.slip) || 0;
+          if (t === 'K') kVal += slipNum;
+          if (t === 'M') mVal += slipNum;
+          if (t === 'S') sVal += slipNum;
+          if (t === 'SN') snVal += slipNum;
+        });
+        const custTotal = kVal + mVal + sVal + snVal;
+        if (custTotal > 0) {
+          gTotK += kVal; gTotM += mVal; gTotS += sVal; gTotSN += snVal; gGrandTot += custTotal;
+          tbody.innerHTML += `<tr>
+            <td style="text-align:left; font-weight:800; padding-left:8px; white-space:nowrap;">${cName}</td>
+            <td>${kVal || '-'}</td>
+            <td>${mVal || '-'}</td>
+            <td>${sVal || '-'}</td>
+            <td>${snVal || '-'}</td>
+            <td style="font-weight:900; background:#f8fafc;">${custTotal}</td>
+          </tr>`;
+        }
+      });
+      if (gGrandTot === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="padding:15px; color:#64748b;">No entries for <b>${targetDate}</b></td></tr>`;
+      } else {
+        tbody.innerHTML += `<tr style="font-weight:900; background:#f1f5f9; border-top:2px solid #0f172a;">
+          <td style="text-align:left; padding-left:8px; white-space:nowrap;">GRAND TOTAL</td>
+          <td>${gTotK}</td>
+          <td>${gTotM}</td>
+          <td>${gTotS}</td>
+          <td>${gTotSN}</td>
+          <td style="color:#2563eb; background:#e2e8f0;">${gGrandTot}</td>
+        </tr>`;
+      }
+    } else {
+      const sumTbody = document.getElementById('allGroupsSummaryTableBody');
+      sumTbody.innerHTML = '';
+      document.getElementById('reportAllGroupsSubMeta').innerText = `Date: ${targetDate} | Week: ${db.currentWeek}`;
+
+      const groupNames = Object.keys(db.groups);
+      let allGroupsTotK = 0, allGroupsTotM = 0, allGroupsTotS = 0, allGroupsTotSN = 0, totalOverall = 0;
+
+      groupNames.forEach(gName => {
+        const grpWeek = db.groups[gName].weeks[db.currentWeek];
+        let grpK = 0, grpM = 0, grpS = 0, grpSN = 0;
+
+        if (grpWeek && grpWeek.customers) {
+          Object.keys(grpWeek.customers).forEach(cName => {
+            const cust = grpWeek.customers[cName];
+            const rows = (cust.rows || []).filter(r => (r.date || '').trim() === targetDate);
+            rows.forEach(r => {
+              const t = (r.type || '').toUpperCase();
+              const slipNum = Number(r.slip) || 0;
+              if (t === 'K') grpK += slipNum;
+              if (t === 'M') grpM += slipNum;
+              if (t === 'S') grpS += slipNum;
+              if (t === 'SN') grpSN += slipNum;
+            });
+          });
+        }
+
+        const grpTotal = grpK + grpM + grpS + grpSN;
+        allGroupsTotK += grpK; allGroupsTotM += grpM; allGroupsTotS += grpS; allGroupsTotSN += grpSN; totalOverall += grpTotal;
+
+        sumTbody.innerHTML += `<tr>
+          <td style="text-align:left; font-weight:800; padding-left:8px; white-space:nowrap;">${gName}</td>
+          <td>${grpK || '-'}</td>
+          <td>${grpM || '-'}</td>
+          <td>${grpS || '-'}</td>
+          <td>${grpSN || '-'}</td>
+          <td style="font-weight:900; background:#f8fafc;">${grpTotal}</td>
+        </tr>`;
+      });
+
+      sumTbody.innerHTML += `<tr style="font-weight:900; background:#f1f5f9; border-top:2px solid #0f172a;">
+        <td style="text-align:left; padding-left:8px; white-space:nowrap;">ALL GROUPS TOTAL</td>
+        <td>${allGroupsTotK}</td>
+        <td>${allGroupsTotM}</td>
+        <td>${allGroupsTotS}</td>
+        <td>${allGroupsTotSN}</td>
+        <td style="color:#2563eb; background:#e2e8f0;">${totalOverall}</td>
+      </tr>`;
+    }
+  }
+
+  /* Full HD export for both daily customer report and all-groups summary. */
+  async function shareDayReportPhoto() {
+    try {
+      renderDayReport();
+      const mode = document.getElementById('reportModeSelect').value;
+      const reportNode = mode === 'all_groups_summary'
+        ? document.querySelector('#reportAllGroupsSummaryContainer .report-box-card')
+        : document.querySelector('#reportTableModeContainer .report-box-card');
+      const canvas = await captureHD(reportNode, 1920);
+      const date = (document.getElementById('reportDateInput').value.trim() || getTodayDDMM()).replaceAll('/', '-');
+      const prefix = mode === 'all_groups_summary' ? 'All_Groups_Summary' : 'Daily_Slip_Report';
+      await shareOrDownloadPng(canvas, `${prefix}_${date}.png`);
+    } catch (err) {
+      alert("Report photo could not be generated: " + err.message);
+    }
+  }
+
+  function renderLineSettingsGrid() {
+    const tbody = document.getElementById('lineSettingsTbody');
+    tbody.innerHTML = '';
+    const w = getActiveWeekData();
+    const keys = Object.keys(w.customers);
+
+    if (!keys.length) {
+      tbody.innerHTML = '<tr><td colspan="7" style="padding:15px; color:#64748b;">No customers found.</td></tr>';
+      return;
+    }
+
+    keys.forEach(cName => {
+      const c = w.customers[cName];
+      const res = computeCustomerSummary(c);
+      const isPlus = res.finalNet >= 0;
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="text-align:left; font-weight:800; padding-left:4px;">${cName}</td>
+        <td><input type="number" class="set-comm" data-cust="${cName}" value="${c.commRate !== undefined ? c.commRate : 17}" oninput="onLiveEditCustomerSetting('${cName}')"></td>
+        <td><input type="number" class="set-jodi" data-cust="${cName}" value="${c.jodiRate !== undefined ? c.jodiRate : 80}" oninput="onLiveEditCustomerSetting('${cName}')"></td>
+        <td><input type="number" class="set-pana" data-cust="${cName}" value="${c.panaRate !== undefined ? c.panaRate : 100}" oninput="onLiveEditCustomerSetting('${cName}')"></td>
+        <td><input type="number" class="set-old" data-cust="${cName}" value="${c.oldBal || 0}" oninput="onLiveEditCustomerSetting('${cName}')"></td>
+        <td><input type="number" class="set-cash" data-cust="${cName}" value="${c.cashGiven || 0}" oninput="onLiveEditCustomerSetting('${cName}')"></td>
+        <td id="setNet_${cName}" style="font-weight:800; color:${isPlus ? 'var(--success)' : 'var(--danger)'};">${res.finalNet}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function onLiveEditCustomerSetting(cName) {
+    const w = getActiveWeekData();
+    if (!w.customers[cName]) return;
+
+    const commIn = document.querySelector(`.set-comm[data-cust="${cName}"]`);
+    const jodiIn = document.querySelector(`.set-jodi[data-cust="${cName}"]`);
+    const panaIn = document.querySelector(`.set-pana[data-cust="${cName}"]`);
+    const oldIn = document.querySelector(`.set-old[data-cust="${cName}"]`);
+    const cashIn = document.querySelector(`.set-cash[data-cust="${cName}"]`);
+
+    w.customers[cName].commRate = Number(commIn.value) || 17;
+    w.customers[cName].jodiRate = Number(jodiIn.value) || 80;
+    w.customers[cName].panaRate = Number(panaIn.value) || 100;
+    w.customers[cName].oldBal = Number(oldIn.value) || 0;
+    w.customers[cName].cashGiven = Number(cashIn.value) || 0;
+
+    const res = computeCustomerSummary(w.customers[cName]);
+    const netEl = document.getElementById(`setNet_${cName}`);
+    if (netEl) {
+      netEl.innerText = res.finalNet;
+      netEl.style.color = res.finalNet >= 0 ? 'var(--success)' : 'var(--danger)';
+    }
+
+    if (w.active === cName) {
+      document.getElementById('oldBalInput').value = w.customers[cName].oldBal;
+      document.getElementById('commRateInput').value = w.customers[cName].commRate;
+      document.getElementById('jodiRateInput').value = w.customers[cName].jodiRate;
+      document.getElementById('panaRateInput').value = w.customers[cName].panaRate;
+      document.getElementById('cashInput').value = w.customers[cName].cashGiven;
+      calculateOnScreen();
+    }
+
+    scheduleStorageWrite();
+  }
+
+  function applyQuickFillSettings() {
+    const c = document.getElementById('quickComm').value;
+    const j = document.getElementById('quickJodi').value;
+    const p = document.getElementById('quickPana').value;
+
+    const w = getActiveWeekData();
+    Object.keys(w.customers).forEach(cName => {
+      if (c !== '') w.customers[cName].commRate = Number(c);
+      if (j !== '') w.customers[cName].jodiRate = Number(j);
+      if (p !== '') w.customers[cName].panaRate = Number(p);
+    });
+
+    saveDBImmediate();
+    renderLineSettingsGrid();
+    if (w.active) loadActiveCustomer();
+    alert("✅ Applied to all customers!");
+  }
+
+  function getActiveGroupData() {
+    if (!db.groups[db.currentGroup]) {
+      db.groups[db.currentGroup] = { weeks: { [db.currentWeek]: { active: null, customers: {} } } };
+    }
+    return db.groups[db.currentGroup];
+  }
+
+  function getActiveWeekData() {
+    const grp = getActiveGroupData();
+    if (!grp.weeks[db.currentWeek]) {
+      grp.weeks[db.currentWeek] = { active: null, customers: {} };
+    }
+    return grp.weeks[db.currentWeek];
+  }
+
+  function populateGroupDropdown() {
+    const dd = document.getElementById('groupDropdown');
+    dd.innerHTML = '';
+    Object.keys(db.groups).forEach(gName => {
+      const opt = document.createElement('option');
+      opt.value = gName; opt.innerText = gName;
+      if (gName === db.currentGroup) opt.selected = true;
+      dd.appendChild(opt);
+    });
+  }
+
+  function onGroupChange() {
+    db.currentGroup = document.getElementById('groupDropdown').value;
+    saveDBImmediate();
+    populateWeekDropdown();
+    populateDropdown();
+    loadActiveCustomer();
+    renderBatchTable();
+    renderLineSettingsGrid();
+  }
+
+  function createNewGroup() {
+    if (window.kkUserRole === "operator") return alert("Only Admin can create groups.");
+    const gName = prompt("Enter New Group Name:");
+    if (gName && gName.trim()) {
+      const trimmed = gName.trim();
+      if (!db.groups[trimmed]) {
+        db.groups[trimmed] = { weeks: { [db.currentWeek]: { active: null, customers: {} } } };
+      }
+      db.currentGroup = trimmed;
+      saveDBImmediate();
+      refreshAllUI();
+    }
+  }
+
+  function deleteCurrentGroup() {
+    if (window.kkUserRole === "operator") return alert("Only Admin can delete groups.");
+    if (Object.keys(db.groups).length <= 1) return alert('At least 1 Group required!');
+    if (confirm(`⚠️ Confirm delete Group [ ${db.currentGroup} ]?`)) {
+      delete db.groups[db.currentGroup];
+      db.currentGroup = Object.keys(db.groups)[0];
+      saveDBImmediate();
+      refreshAllUI();
+    }
+  }
+
+  function populateWeekDropdown() {
+    const grp = getActiveGroupData();
+    const dd = document.getElementById('weekDropdown');
+    dd.innerHTML = '';
+    Object.keys(grp.weeks).forEach(wKey => {
+      const opt = document.createElement('option');
+      opt.value = wKey; opt.innerText = wKey;
+      if (wKey === db.currentWeek) opt.selected = true;
+      dd.appendChild(opt);
+    });
+  }
+
+  function onWeekChange() {
+    db.currentWeek = document.getElementById('weekDropdown').value;
+    saveDBImmediate();
+    populateDropdown();
+    loadActiveCustomer();
+    renderBatchTable();
+    renderLineSettingsGrid();
+  }
+
+  function createNewWeek() {
+    if (window.kkUserRole === "operator") return alert("Only Admin can create weeks.");
+    const wKey = prompt("Enter Next Week Range (DD/MM to DD/MM):", getSunSatWeekRange(new Date(Date.now() + 7*24*60*60*1000)));
+    if (wKey && wKey.trim()) {
+      const trimmed = wKey.trim();
+      const grp = getActiveGroupData();
+      if (!grp.weeks[trimmed]) {
+        grp.weeks[trimmed] = { active: null, customers: {} };
+      }
+      db.currentWeek = trimmed;
+      saveDBImmediate();
+      refreshAllUI();
+    }
+  }
+
+  function switchView(view) {
+    document.getElementById('batchView').classList.toggle('hidden', view !== 'batch');
+    document.getElementById('customerView').classList.toggle('hidden', view !== 'customer');
+    document.getElementById('entryView').classList.toggle('hidden', view !== 'entry');
+    document.getElementById('reportView').classList.toggle('hidden', view !== 'report');
+    document.getElementById('bulkView').classList.toggle('hidden', view !== 'bulk');
+    document.getElementById('sheetView').classList.toggle('hidden', view !== 'sheet');
+    document.getElementById('settingsView').classList.toggle('hidden', view !== 'settings');
+
+    document.getElementById('tabBatchBtn').classList.toggle('active', view === 'batch');
+    document.getElementById('tabCustomerBtn').classList.toggle('active', view === 'customer');
+    document.getElementById('tabEntryBtn').classList.toggle('active', view === 'entry');
+    document.getElementById('tabReportBtn').classList.toggle('active', view === 'report');
+    document.getElementById('tabBulkBtn').classList.toggle('active', view === 'bulk');
+    document.getElementById('tabSheetBtn').classList.toggle('active', view === 'sheet');
+    document.getElementById('tabSettingsBtn').classList.toggle('active', view === 'settings');
+
+    if (view === 'batch') renderBatchTable();
+    if (view === 'customer') renderContactRows();
+    if (view === 'report') renderDayReport();
+    if (view === 'bulk') renderBulkList();
+    if (view === 'sheet') renderBalanceSheet();
+    if (view === 'settings') renderLineSettingsGrid();
+  }
+
+  function selectBatchType(type) {
+    currentBatchType = type;
+    document.querySelectorAll('.type-pill').forEach(el => el.classList.remove('active'));
+    document.getElementById('pill' + type).classList.add('active');
+    renderBatchTable();
+  }
+
+  function applyCommonNumberToAll() {
+    const val = document.getElementById('commonNoInput').value.trim();
+    if (!val) return alert('Enter a Common Number first!');
+    document.querySelectorAll('.b-no').forEach(i => i.value = val);
+  }
+
+  function clearBatchInputs() {
+    document.getElementById('commonNoInput').value = '';
+    document.querySelectorAll('.b-no').forEach(i => i.value = '');
+    document.querySelectorAll('.b-slip').forEach(i => i.value = '');
+    document.querySelectorAll('.b-jodi').forEach(i => i.value = '');
+    document.querySelectorAll('.b-pana').forEach(i => i.value = '');
+  }
+
+  function renderBatchTable() {
+    const tbody = document.getElementById('batchTbody');
+    tbody.innerHTML = '';
+    const w = getActiveWeekData();
+    const keys = Object.keys(w.customers);
+    if (!keys.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="padding:15px; color:#64748b;">No customers found. Add in Contacts tab.</td></tr>';
+      return;
+    }
+    keys.forEach(cName => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="text-align:left; font-weight:800; padding-left:4px;">${cName}</td>
+        <td><input type="text" class="b-no" data-cust="${cName}"></td>
+        <td><input type="number" class="b-slip" data-cust="${cName}"></td>
+        <td><input type="number" class="b-jodi red-text" data-cust="${cName}"></td>
+        <td><input type="number" class="b-pana" data-cust="${cName}"></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function saveAllCustomersBatch() {
+    const trs = document.querySelectorAll('#batchTbody tr');
+    const w = getActiveWeekData();
+    const date = document.getElementById('batchDateInput').value.trim() || getTodayDDMM();
+    let count = 0;
+
+    trs.forEach(tr => {
+      const noIn = tr.querySelector('.b-no');
+      if (!noIn) return;
+      const cName = noIn.getAttribute('data-cust');
+      const no = noIn.value.trim();
+      const slip = tr.querySelector('.b-slip').value.trim();
+      const jodi = tr.querySelector('.b-jodi').value.trim();
+      const pana = tr.querySelector('.b-pana').value.trim();
+
+      if (no || slip || jodi || pana) {
+        if (!w.customers[cName].rows) w.customers[cName].rows = [];
+        w.customers[cName].rows.push({ date, type: currentBatchType, no, slip, jodi, pana });
+        w.customers[cName].rows = sortRowsByStrictOrder(w.customers[cName].rows);
+        count++;
+      }
+    });
+
+    if (count > 0) {
+      saveDBImmediate();
+      clearBatchInputs();
+      loadActiveCustomer(); // ⚡ AUTO SYNC TO SINGLE VIEW IMMEDIATELY
+      alert(`Success: Entries saved and auto-synced for ${count} customers!`);
+    } else {
+      alert('No entries found to save.');
+    }
+  }
+
+  function renderContactRows() {
+    const tbody = document.getElementById('contactTableBody');
+    tbody.innerHTML = '';
+    const w = getActiveWeekData();
+    const keys = Object.keys(w.customers);
+
+    keys.forEach((cName, idx) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="font-weight:700; color:#64748b;">${idx + 1}</td>
+        <td><input type="text" class="edit-cust-name" data-old="${cName}" value="${cName}" style="text-align:left; font-weight:800;"></td>
+        <td><button class="btn btn-danger btn-sm" onclick="confirmDeleteCustomer('${cName}')">Delete</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function addContactRows() {
+    const tbody = document.getElementById('contactTableBody');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="font-weight:700; color:#64748b;">+</td>
+      <td><input type="text" class="new-cust-name" placeholder="Type New Customer Name" style="text-align:left; font-weight:700;"></td>
+      <td><button class="btn btn-danger btn-sm" onclick="this.closest('tr').remove()">Remove</button></td>
+    `;
+    tbody.appendChild(tr);
+  }
+
+  function saveContactTable() {
+    const w = getActiveWeekData();
+    let updated = 0;
+    let added = 0;
+
+    document.querySelectorAll('.edit-cust-name').forEach(input => {
+      const oldName = input.getAttribute('data-old');
+      const newName = input.value.trim();
+      if (newName && oldName && newName !== oldName) {
+        if (!w.customers[newName]) {
+          w.customers[newName] = w.customers[oldName];
+          delete w.customers[oldName];
+          updated++;
+        }
+      }
+    });
+
+    document.querySelectorAll('.new-cust-name').forEach(input => {
+      const name = input.value.trim();
+      if (name && !w.customers[name]) {
+        w.customers[name] = { oldBal: 0, commRate: 17, jodiRate: 80, panaRate: 100, cashGiven: 0, rows: [] };
+        added++;
+      }
+    });
+
+    if (updated > 0 || added > 0) {
+      saveDBImmediate();
+      refreshAllUI();
+      renderContactRows();
+      alert(`✅ Success: ${added} added, ${updated} renamed!`);
+      switchView('entry');
+    } else {
+      alert("Koi badlav nahi kiya gaya.");
+    }
+  }
+
+  function confirmDeleteCustomer(cName) {
+    if (confirm(`⚠️ Confirm delete customer [ ${cName} ]?`)) {
+      const w = getActiveWeekData();
+      delete w.customers[cName];
+      w.active = Object.keys(w.customers)[0] || null;
+      saveDBImmediate();
+      refreshAllUI();
+      renderContactRows();
+    }
+  }
+
+  function onFilterCustomerSearch() {
+    const term = document.getElementById('custSearchInput').value.toLowerCase().trim();
+    const w = getActiveWeekData();
+    const d = document.getElementById('customerDropdown');
+    d.innerHTML = '';
+    const keys = Object.keys(w.customers);
+    const matched = keys.filter(name => name.toLowerCase().includes(term));
+    if (matched.length > 0) {
+      matched.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c; opt.innerText = c;
+        d.appendChild(opt);
+      });
+      w.active = matched[0];
+      loadActiveCustomer();
+    }
+  }
+
+  function populateDropdown() {
+    const w = getActiveWeekData();
+    const d = document.getElementById('customerDropdown');
+    d.innerHTML = '';
+    const keys = Object.keys(w.customers);
+    if (!keys.length) {
+      document.getElementById('noCustomerBox').classList.remove('hidden');
+      document.getElementById('mainEntryBox').classList.add('hidden');
+      return;
+    }
+    document.getElementById('noCustomerBox').classList.add('hidden');
+    document.getElementById('mainEntryBox').classList.remove('hidden');
+    if (!w.active || !w.customers[w.active]) w.active = keys[0];
+    keys.forEach(k => {
+      const opt = document.createElement('option');
+      opt.value = k; opt.innerText = k;
+      if (k === w.active) opt.selected = true;
+      d.appendChild(opt);
+    });
+  }
+
+  function onSelectCustomer() {
+    const w = getActiveWeekData();
+    w.active = document.getElementById('customerDropdown').value;
+    saveDBImmediate();
+    loadActiveCustomer();
+  }
+
+  function loadActiveCustomer() {
+    const w = getActiveWeekData();
+    if (!w.active || !w.customers[w.active]) { populateDropdown(); return; }
+    const c = w.customers[w.active];
+    document.getElementById('lblCustActiveName').innerText = w.active;
+    document.getElementById('oldBalInput').value = c.oldBal || 0;
+    document.getElementById('commRateInput').value = c.commRate || 17;
+    document.getElementById('jodiRateInput').value = c.jodiRate || 80;
+    document.getElementById('panaRateInput').value = c.panaRate || 100;
+    document.getElementById('cashInput').value = c.cashGiven || 0;
+
+    const tbody = document.getElementById('rowsTbody');
+    tbody.innerHTML = '';
+    c.rows = sortRowsByStrictOrder(c.rows || []);
+    c.rows.forEach((r) => {
+      tbody.appendChild(createRowElement(r.date || '', r.type, r.no, r.slip, r.jodi, r.pana));
+    });
+    calculateOnScreen();
+  }
+
+  function createRowElement(date = '', type = 'K', no = '', slip = '', jodi = '', pana = '') {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="text" class="in-date" value="${date}" oninput="onDataChanged()"></td>
+      <td><input type="text" class="in-type" value="${type}" oninput="onDataChanged()"></td>
+      <td><input type="text" class="in-no" value="${no}" oninput="onDataChanged()"></td>
+      <td><input type="number" class="in-slip" value="${slip}" oninput="onDataChanged()"></td>
+      <td><input type="number" class="in-jodi red-text" value="${jodi}" oninput="onDataChanged()"></td>
+      <td><input type="number" class="in-pana" value="${pana}" oninput="onDataChanged()"></td>
+      <td style="cursor:pointer; color:red; font-weight:bold;" onclick="if(confirm('Delete row?')){this.closest('tr').remove(); onDataChanged();}">✕</td>
+    `;
+    return tr;
+  }
+
+  function instantAddSortedRow(type = 'K') {
+    const w = getActiveWeekData();
+    if (!w.active || !w.customers[w.active]) return alert('Select customer first!');
+    if (!w.customers[w.active].rows) w.customers[w.active].rows = [];
+    w.customers[w.active].rows.push({ date: getTodayDDMM(), type, no: '', slip: '', jodi: '', pana: '' });
+    w.customers[w.active].rows = sortRowsByStrictOrder(w.customers[w.active].rows);
+    saveDBImmediate();
+    loadActiveCustomer();
+  }
+
+  function clearCustomerRows() {
+    const w = getActiveWeekData();
+    if (!w.active) return;
+    if (confirm("⚠️ Confirm clear all rows?")) {
+      document.getElementById('rowsTbody').innerHTML = '';
+      onDataChanged();
+    }
+  }
+
+  function deleteCurrentCustomer() {
+    const w = getActiveWeekData();
+    if (!w.active) return;
+    if (confirm(`⚠️ Confirm delete customer [ ${w.active} ]?`)) {
+      delete w.customers[w.active];
+      w.active = Object.keys(w.customers)[0] || null;
+      saveDBImmediate();
+      refreshAllUI();
+    }
+  }
+
+  function onDataChanged() {
+    const w = getActiveWeekData();
+    if (!w.active || !w.customers[w.active]) return;
+    const trs = document.querySelectorAll('#rowsTbody tr');
+    const rows = [];
+    trs.forEach(tr => {
+      rows.push({
+        date: tr.querySelector('.in-date').value,
+        type: tr.querySelector('.in-type').value,
+        no: tr.querySelector('.in-no').value,
+        slip: tr.querySelector('.in-slip').value,
+        jodi: tr.querySelector('.in-jodi').value,
+        pana: tr.querySelector('.in-pana').value
+      });
+    });
+    w.customers[w.active].rows = sortRowsByStrictOrder(rows);
+    w.customers[w.active].oldBal = Number(document.getElementById('oldBalInput').value) || 0;
+    w.customers[w.active].commRate = Number(document.getElementById('commRateInput').value) || 17;
+    w.customers[w.active].jodiRate = Number(document.getElementById('jodiRateInput').value) || 80;
+    w.customers[w.active].panaRate = Number(document.getElementById('panaRateInput').value) || 100;
+    w.customers[w.active].cashGiven = Number(document.getElementById('cashInput').value) || 0;
+
+    calculateOnScreen();
+    scheduleStorageWrite();
+  }
+
+  function computeCustomerSummary(c) {
+    if (!c) return { totalSlip: 0, commAmt: 0, afterComm: 0, totalJodi: 0, jodiPayout: 0, totalPana: 0, panaPayout: 0, finalNet: 0 };
+    let totalSlip = 0, totalJodi = 0, totalPana = 0;
+    (c.rows || []).forEach(r => {
+      totalSlip += Number(r.slip) || 0;
+      totalJodi += Number(r.jodi) || 0;
+      totalPana += Number(r.pana) || 0;
+    });
+    const commAmt = Math.round((totalSlip * (c.commRate || 17)) / 100);
+    const afterComm = totalSlip - commAmt;
+    const jodiPayout = totalJodi * (c.jodiRate || 80);
+    const panaPayout = totalPana * (c.panaRate || 100);
+    const finalNet = (afterComm - jodiPayout - panaPayout) + (Number(c.oldBal) || 0) + (Number(c.cashGiven) || 0);
+    return { totalSlip, commAmt, afterComm, totalJodi, jodiPayout, totalPana, panaPayout, finalNet };
+  }
+
+  function calculateOnScreen() {
+    const w = getActiveWeekData();
+    if (!w.active || !w.customers[w.active]) return;
+    const res = computeCustomerSummary(w.customers[w.active]);
+    document.getElementById('txtTotalSlip').innerText = res.totalSlip;
+    document.getElementById('txtCommAmount').innerText = '-' + res.commAmt;
+    document.getElementById('txtAfterComm').innerText = res.afterComm;
+    document.getElementById('txtJodiQty').innerText = res.totalJodi;
+    document.getElementById('txtJodiPayout').innerText = '-' + res.jodiPayout;
+    document.getElementById('txtPanaQty').innerText = totalPanaPayoutVal(w.customers[w.active]);
+    document.getElementById('txtPanaPayout').innerText = '-' + res.panaPayout;
+    const f = document.getElementById('txtFinalNet');
+    f.innerText = res.finalNet;
+    f.style.color = res.finalNet >= 0 ? 'var(--success)' : 'var(--danger)';
+  }
+
+  function totalPanaPayoutVal(c) {
+    let totP = 0;
+    (c.rows || []).forEach(r => totP += Number(r.pana) || 0);
+    return totP;
+  }
+
+  function renderBalanceSheet() {
+    const plusCol = document.getElementById('ledgerPlusCol');
+    const minusCol = document.getElementById('ledgerMinusCol');
+    plusCol.innerHTML = ''; minusCol.innerHTML = '';
+
+    const w = getActiveWeekData();
+    const keys = Object.keys(w.customers);
+
+    keys.forEach(k => {
+      const res = computeCustomerSummary(w.customers[k]);
+      if (res.finalNet >= 0) {
+        plusCol.innerHTML += `<div class="ledger-item"><span>${k}-${res.finalNet}</span></div>`;
+      } else {
+        const absVal = Math.abs(res.finalNet);
+        minusCol.innerHTML += `<div class="ledger-item"><span>${k}-${absVal}</span></div>`;
+      }
+    });
+
+    document.getElementById('sheetDateHeader').innerText = getTodayDDMM();
+    document.getElementById('sheetGroupHeader').innerText = db.currentGroup;
+  }
+
+  function exportSheetToExcel() {
+    const w = getActiveWeekData();
+    const keys = Object.keys(w.customers);
+    let csvContent = "data:text/csv;charset=utf-8,";
+    csvContent += `Date: ${getTodayDDMM()},Group: ${db.currentGroup}\n`;
+    csvContent += "Plus Customers,Plus Amount,Minus Customers,Minus Amount\n";
+
+    let plusArr = [], minusArr = [];
+    keys.forEach(k => {
+      const res = computeCustomerSummary(w.customers[k]);
+      if (res.finalNet >= 0) plusArr.push({ name: k, val: res.finalNet });
+      else minusArr.push({ name: k, val: Math.abs(res.finalNet) });
+    });
+
+    const maxLen = Math.max(plusArr.length, minusArr.length);
+    for (let i = 0; i < maxLen; i++) {
+      let pName = plusArr[i] ? plusArr[i].name : "";
+      let pVal = plusArr[i] ? plusArr[i].val : "";
+      let mName = minusArr[i] ? minusArr[i].name : "";
+      let mVal = minusArr[i] ? minusArr[i].val : "";
+      csvContent += `${pName},${pVal},${mName},${mVal}\n`;
+    }
+
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", `GOA_OFFICE_${db.currentGroup}_Sheet.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  /* ⚡ BULLETPROOF RECEIPT FILL & RENDER */
+  function fillSlipData(custName, custData, mode = 'full') {
+    const res = computeCustomerSummary(custData);
+    document.getElementById('billDate').innerText = ''; // Date and time are intentionally omitted from exported slips.
+    document.getElementById('billCustName').innerText = custName;
+
+    const tbody = document.getElementById('billItemsTbody');
+    tbody.innerHTML = '';
+    (custData.rows || []).forEach(r => {
+      if (r.slip || r.jodi || r.pana || r.no) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${r.date || '-'}</td>
+          <td><b>${r.type || '-'}</b></td>
+          <td>${r.no || '-'}</td>
+          <td>${r.slip || ''}</td>
+          <td style="color:#dc2626; font-weight:800;">${r.jodi || ''}</td>
+          <td>${r.pana || ''}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+    });
+
+    const fullSection = document.getElementById('billFullSummarySection');
+    if (mode === 'half') {
+      fullSection.style.display = 'none';
+    } else {
+      fullSection.style.display = 'block';
+      document.getElementById('bTotalSlip').innerText = res.totalSlip;
+      document.getElementById('bCommRate').innerText = custData.commRate || 17;
+      document.getElementById('bCommAmt').innerText = '-' + res.commAmt;
+      document.getElementById('bAfterComm').innerText = res.afterComm;
+      document.getElementById('bJodiQty').innerText = res.totalJodi;
+      document.getElementById('bJodiRate').innerText = custData.jodiRate || 80;
+      document.getElementById('bJodiAmt').innerText = '-' + res.jodiPayout;
+      document.getElementById('bPanaQty').innerText = res.totalPana;
+      document.getElementById('bPanaRate').innerText = custData.panaRate || 100;
+      document.getElementById('bPanaAmt').innerText = '-' + res.panaPayout;
+      
+      const cashRow = document.getElementById('bCashRow');
+      if (custData.cashGiven) {
+        cashRow.style.display = 'flex';
+        document.getElementById('bCashAmt').innerText = (custData.cashGiven >= 0 ? '+' : '') + custData.cashGiven;
+      } else {
+        cashRow.style.display = 'none';
+      }
+
+      document.getElementById('bOldBal').innerText = ((custData.oldBal || 0) >= 0 ? '+' : '') + (custData.oldBal || 0);
+      document.getElementById('bFinalBal').innerText = res.finalNet;
+    }
+  }
+
+  async function sendSingleCustomerPhotoDirect(cName, mode) {
+    const w = getActiveWeekData();
+    const cData = w.customers[cName];
+    fillSlipData(cName, cData, mode);
+    
+    const wrapper = document.getElementById('slipToCaptureWrapper');
+    wrapper.style.left = '0px';
+    wrapper.style.top = '0px';
+    
+    try {
+      const canvas = await captureHD(document.getElementById('slipToCapture'), 1920);
+      wrapper.style.left = '-9999px';
+      wrapper.style.top = '-9999px';
+
+      canvas.toBlob(blob => {
+        const file = new File([blob], `${cName}_${mode}.png`, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file] }).catch(()=>{});
+        } else {
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `${cName}_${mode}.png`;
+          a.click();
+        }
+      }, 'image/png');
+    } catch(err) {
+      wrapper.style.left = '-9999px';
+      wrapper.style.top = '-9999px';
+      alert("Error generating photo: " + err.message);
+    }
+  }
+
+  let qList = [], qIdx = 0, qMode = 'full';
+  function openDispatcherModal(mode) {
+    if (window.kkUserRole === "operator" && mode !== "half") return alert("Operator can use Half Photo only.");
+    const w = getActiveWeekData();
+    qList = Object.keys(w.customers);
+    if (!qList.length) return alert("No customers found!");
+    qIdx = 0; qMode = mode;
+    document.getElementById('dispatcherModal').classList.remove('hidden');
+    updateDispCard();
+  }
+  function closeDispatcherModal() { document.getElementById('dispatcherModal').classList.add('hidden'); }
+  function updateDispCard() {
+    const w = getActiveWeekData();
+    const cName = qList[qIdx];
+    document.getElementById('dProgressText').innerText = `Customer ${qIdx + 1} of ${qList.length}`;
+    document.getElementById('dCustName').innerText = cName;
+    document.getElementById('dCustPhone').innerText = w.customers[cName].phone ? `Mob: ${w.customers[cName].phone}` : 'Mob: -';
+  }
+  async function dispatchCurrentStep() {
+    await sendSingleCustomerPhotoDirect(qList[qIdx], qMode);
+    if (qIdx < qList.length - 1) {
+      qIdx++; updateDispCard();
+    } else {
+      alert("✅ All customer slips dispatched!");
+      closeDispatcherModal();
+    }
+  }
+  function skipDispatchStep(dir) {
+    if (qIdx + dir >= 0 && qIdx + dir < qList.length) { qIdx += dir; updateDispCard(); }
+  }
+
+  async function sendSingleCustomerPhoto(mode) {
+    if (window.kkUserRole === "operator" && mode !== "half") return alert("Operator can generate Half Photo only.");
+    const w = getActiveWeekData();
+    if (!w.active) return;
+    await sendSingleCustomerPhotoDirect(w.active, mode);
+  }
+
+  async function downloadAllPhotosZip(mode) {
+    if (window.kkUserRole === "operator") return alert("ZIP export is available to Admin only.");
+    const w = getActiveWeekData();
+    const keys = Object.keys(w.customers);
+    if (!keys.length) return alert("No customers!");
+    const zip = new JSZip();
+    alert("Generating ZIP images...");
+    const wrapper = document.getElementById('slipToCaptureWrapper');
+    wrapper.style.left = '0px'; wrapper.style.top = '0px';
+
+    for (const k of keys) {
+      fillSlipData(k, w.customers[k], mode);
+      const canvas = await captureHD(document.getElementById('slipToCapture'), 1920);
+      const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+      zip.file(`${k}_${mode}.png`, blob);
+    }
+    wrapper.style.left = '-9999px'; wrapper.style.top = '-9999px';
+
+    const content = await zip.generateAsync({ type: 'blob' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(content);
+    a.download = `KK_OFFICE_${db.currentGroup}_Slips.zip`;
+    a.click();
+  }
+
+  /* BULK LIST WITH SLIP, JODI, PANA ONLY (NO BALANCE AT BOTTOM) */
+  function renderBulkList() {
+    const container = document.getElementById('bulkCustomerList');
+    container.innerHTML = '';
+    const w = getActiveWeekData();
+    const keys = Object.keys(w.customers);
+    if (!keys.length) {
+      container.innerHTML = `<div class="empty-state">No customers in ${db.currentGroup}.</div>`;
+      return;
+    }
+    keys.forEach(cName => {
+      const c = w.customers[cName];
+      let tSlip = 0, tJodi = 0, tPana = 0;
+      (c.rows || []).forEach(r => {
+        tSlip += Number(r.slip) || 0;
+        tJodi += Number(r.jodi) || 0;
+        tPana += Number(r.pana) || 0;
+      });
+
+      const card = document.createElement('div');
+      card.className = 'bulk-card';
+      card.innerHTML = `
+        <div>
+          <div style="font-weight:900; font-size:13px;">${cName}</div>
+          <div style="font-size:11.5px; color:#475569; font-weight:700; margin-top:2px;">Slip: ${tSlip} | Jodi: ${tJodi} | Pana: ${tPana}</div>
+        </div>
+        <div style="display:flex; gap:3px;">
+          <button class="btn btn-outline btn-sm" onclick="editCustFromBulk('${cName}')">Edit</button>
+          <button class="btn btn-warning btn-sm" onclick="sendSingleCustomerPhotoDirect('${cName}', 'half')">Half</button>
+          <button class="btn btn-success btn-sm" onclick="sendSingleCustomerPhotoDirect('${cName}', 'full')">Full</button>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  function editCustFromBulk(cName) {
+    const w = getActiveWeekData();
+    w.active = cName;
+    saveDBImmediate();
+    populateDropdown();
+    loadActiveCustomer();
+    switchView('entry');
+  }
+
+  async function shareBalanceSheetPhoto() {
+    renderBalanceSheet();
+    const canvas = await captureHD(document.getElementById('fullSheetToCapture'), 1920);
+    canvas.toBlob(blob => {
+      const file = new File([blob], `Sheet.png`, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file] });
+      } else {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `Sheet.png`;
+        a.click();
+      }
+    });
+  }
+
+  function refreshAllUI() {
+    populateGroupDropdown();
+    populateWeekDropdown();
+    populateDropdown();
+    loadActiveCustomer();
+    renderBatchTable();
+    renderLineSettingsGrid();
+  }
+
+  function exportFullJSON() {
+    if (window.kkUserRole === "operator") return alert("Backup is available to Admin only.");
+    const a = document.createElement('a');
+    a.href = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db));
+    a.download = `KK_OFFICE_Backup_${getTodayDDMM().replace('/','-')}.json`;
+    a.click();
+  }
+
+  function importJSONBackup(e) {
+    if (window.kkUserRole === "operator") return alert("Restore is available to Admin only.");
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      try {
+        db = JSON.parse(ev.target.result);
+        saveDBImmediate();
+        refreshAllUI();
+        alert("✅ Restored successfully!");
+      } catch(err) { alert("Invalid file"); }
+    };
+    reader.readAsText(file);
+  }
+
+  window.onload = () => {
+    document.getElementById('batchDateInput').value = getTodayDDMM();
+    document.getElementById('reportDateInput').value = getTodayDDMM();
+    refreshAllUI();
+    renderContactRows();
+  };
+</script>
+
+<script>
+window.kkApplyRoleUI = function(role) {
+  const operator = role === "operator";
+  const hide = selectors => document.querySelectorAll(selectors).forEach(el => el.classList.toggle("hidden", operator));
+  hide("#tabReportBtn,#tabSheetBtn,#tabSettingsBtn,#reportView,#sheetView,#settingsView");
+  hide('button[onclick="createNewGroup()"],button[onclick="deleteCurrentGroup()"],button[onclick="createNewWeek()"],button[onclick="exportFullJSON()"],button[onclick*="importFileInput"]');
+  hide('button[onclick="sendSingleCustomerPhoto(\'full\')"],button[onclick="downloadAllPhotosZip(\'full\')"]');
+  hide('#mainEntryBox .summary-box');
+  hide('#bulkView button[onclick="downloadAllPhotosZip(\'full\')"]');
+  const group = document.getElementById("groupDropdown");
+  if (group) group.disabled = false;
+  const report = document.getElementById("reportModeSelect");
+  if (report && operator) report.value = "table";
+  if (operator) switchView("batch");
+};
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, collection, getDocs, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBQiGvVc_XeEYRkGnZsPoHZRLk8rm1RTjY",
+  authDomain: "kk-office-98cc7.firebaseapp.com",
+  projectId: "kk-office-98cc7",
+  storageBucket: "kk-office-98cc7.firebasestorage.app",
+  messagingSenderId: "788451237840",
+  appId: "1:788451237840:web:28bd2f7b6b4431b5c063d5",
+  measurementId: "G-LGMK5F1CEG"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const firestore = getFirestore(app);
+const gate = document.getElementById("kkLoginGate");
+const msg = document.getElementById("kkLoginMsg");
+const loginBtn = document.getElementById("kkLoginBtn");
+const logoutBtn = document.getElementById("kkLogoutBtn");
+const mainApp = document.querySelector(".app-container");
+const cloudStatus = document.getElementById("kkCloudStatus");
+let cloudSaveQueue = Promise.resolve();
+let cloudReady = false;
+let enteringUid = null;
+let enterPromise = null;
+function setCloudStatus(message, color = "#fff") {
+  if (cloudStatus) { cloudStatus.textContent = message; cloudStatus.style.color = color; }
+}
+
+// Serialize writes. Operators can write only their assigned group document.
+window.kkCloudSave = (localDb) => {
+  if (!cloudReady || !auth.currentUser) return Promise.resolve();
+  const snapshot = JSON.parse(JSON.stringify(localDb));
+  cloudSaveQueue = cloudSaveQueue.then(async () => {
+    const uid = auth.currentUser && auth.currentUser.uid;
+    if (!uid) throw new Error("Session expired. Please log in again.");
+    const operator = window.kkUserRole === "operator";
+    let groupEntries = Object.entries(snapshot.groups || {});
+    if (operator) {
+      const allowed = window.kkAssignedGroups || [];
+      groupEntries = groupEntries.filter(([name]) => allowed.includes(name));
+      if (groupEntries.length !== 1) throw new Error("Operator group access is not configured.");
+    }
+    const writes = groupEntries.map(([name, groupData]) =>
+      setDoc(doc(firestore, "kkGroups", encodeURIComponent(name)), {
+        name, data: groupData, updatedAt: Date.now(), updatedBy: uid
+      })
+    );
+    if (!operator) writes.push(setDoc(doc(firestore, "kkOfficeMeta", "state"), {
+      currentGroup: snapshot.currentGroup || "Group 1",
+      currentWeek: snapshot.currentWeek || "",
+      updatedAt: Date.now()
+    }, { merge: true }));
+    await Promise.all(writes);
+    setCloudStatus("☁️ Cloud: Synced", "#bbf7d0");
+  }).catch(error => {
+    setCloudStatus("⚠️ Cloud Sync Error: " + (error.code || error.message), "#fecaca");
+    console.error("KK OFFICE cloud save failed", error);
+  });
+  return cloudSaveQueue;
+};
+
+async function loadCloudData(profile) {
+  setCloudStatus("☁️ Cloud: Loading...", "#fde68a");
+  const operator = profile.role === "operator";
+  let groups = {};
+  if (operator) {
+    const allowed = Array.isArray(profile.groups) ? profile.groups.filter(Boolean) : [];
+    if (!allowed.length) throw new Error("No group is assigned to this Operator account.");
+    window.kkAssignedGroups = allowed;
+    // Read each assigned group by document ID. Firestore Rules can authorize
+    // document gets using the stored group name; a filtered list query cannot
+    // always be proven safe by Rules and may fail with permission-denied.
+    const snaps = await Promise.all(allowed.slice(0, 10).map(name =>
+      getDoc(doc(firestore, "kkGroups", encodeURIComponent(name)))
+    ));
+    snaps.forEach((snap, index) => {
+      if (snap.exists()) {
+        const v = snap.data();
+        if (v && v.name && v.data) groups[v.name] = v.data;
+      }
+    });
+  } else {
+    window.kkAssignedGroups = [];
+    const groupSnap = await getDocs(collection(firestore, "kkGroups"));
+    groupSnap.forEach(item => { const v = item.data(); if (v && v.name && v.data) groups[v.name] = v.data; });
+  }
+  if (operator) {
+    const allowed = window.kkAssignedGroups;
+    const selected = allowed.find(name => groups[name]);
+    if (!selected) throw new Error("Assigned group data was not found in cloud.");
+    const merged = { currentGroup: selected, currentWeek: "", groups: { [selected]: groups[selected] } };
+    window.kkSetCloudDbSnapshot(merged);
+  } else if (Object.keys(groups).length) {
+    const metaSnap = await getDoc(doc(firestore, "kkOfficeMeta", "state"));
+    const merged = { currentGroup: Object.keys(groups)[0], currentWeek: "", groups };
+    if (metaSnap.exists()) Object.assign(merged, metaSnap.data());
+    window.kkSetCloudDbSnapshot(merged);
+  } else {
+    cloudReady = true;
+    await window.kkCloudSave(window.kkGetLocalDbSnapshot());
+  }
+  cloudReady = true;
+  setCloudStatus("☁️ Cloud: Connected", "#bbf7d0");
+}
+
+function showLogin(message = "Use your registered Admin or Operator account.") {
+  gate.style.display = "flex";
+  mainApp.style.display = "none";
+  logoutBtn.style.display = "none";
+  msg.textContent = message;
+}
+async function verifyAndEnter(user) {
+  if (enteringUid === user.uid && enterPromise) return enterPromise;
+  enteringUid = user.uid;
+  enterPromise = (async () => {
+    setCloudStatus("☁️ Cloud: Checking account...", "#fde68a");
+    const profileSnap = await getDoc(doc(firestore, "users", user.uid));
+    if (!profileSnap.exists()) throw new Error("Account profile not found in Firestore users collection.");
+    const profile = profileSnap.data();
+    if (!["admin", "operator"].includes(profile.role) || profile.active !== true) {
+      throw new Error("This account is not active or does not have access.");
+    }
+    window.kkUserRole = profile.role;
+    await loadCloudData(profile);
+    window.kkApplyRoleUI(profile.role);
+    gate.style.display = "none";
+    mainApp.style.display = "";
+    logoutBtn.style.display = "block";
+  })();
+  try { await enterPromise; }
+  catch (error) {
+    cloudReady = false;
+    setCloudStatus("⚠️ Cloud Error: " + (error.code || error.message), "#fecaca");
+    showLogin("Could not open Dashboard: " + (error.code ? error.code + " — " : "") + (error.message || error.code));
+    throw error;
+  } finally {
+    enteringUid = null;
+    enterPromise = null;
+  }
+}
+
+loginBtn.addEventListener("click", async () => {
+  const email = document.getElementById("kkEmail").value.trim();
+  const password = document.getElementById("kkPassword").value;
+  if (!email || !password) { msg.textContent = "Enter email and password."; return; }
+  loginBtn.disabled = true;
+  loginBtn.textContent = "PLEASE WAIT...";
+  msg.textContent = "";
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+    msg.textContent = "Login successful. Opening Dashboard...";
+  } catch (error) {
+    msg.textContent = error.code === "auth/invalid-credential"
+      ? "Email or password is incorrect."
+      : "Login failed: " + (error.message || error.code);
+  } finally {
+    loginBtn.disabled = false;
+    loginBtn.textContent = "LOGIN";
+  }
+});
+logoutBtn.addEventListener("click", async () => {
+  await signOut(auth);
+  showLogin("You have been signed out.");
+});
+onAuthStateChanged(auth, async user => {
+  if (!user) { cloudReady = false; showLogin(); return; }
+  try { await verifyAndEnter(user); }
+  catch (error) { console.error("KK OFFICE sign-in initialization failed", error); }
+});
+</script>
+
+</body>
+</html>
