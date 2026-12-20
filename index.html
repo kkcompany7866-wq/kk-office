@@ -784,7 +784,7 @@
     document.getElementById('reportDateWeekMeta').innerText = `Date: ${targetDate} | Week: ${db.currentWeek}`;
 
     const w = getActiveWeekData();
-    const custKeys = getCustomerNamesInOrder(w);
+    const custKeys = getCustomerNames(w);
 
     if (mode === 'table') {
       const tbody = document.getElementById('dayReportTableBody');
@@ -903,7 +903,7 @@
     const tbody = document.getElementById('lineSettingsTbody');
     tbody.innerHTML = '';
     const w = getActiveWeekData();
-    const keys = getCustomerNamesInOrder(w);
+    const keys = getCustomerNames(w);
 
     if (!keys.length) {
       tbody.innerHTML = '<tr><td colspan="7" style="padding:15px; color:#64748b;">No customers found.</td></tr>';
@@ -970,7 +970,7 @@
     const p = document.getElementById('quickPana').value;
 
     const w = getActiveWeekData();
-    getCustomerNamesInOrder(w).forEach(cName => {
+    getCustomerNames(w).forEach(cName => {
       if (c !== '') w.customers[cName].commRate = Number(c);
       if (j !== '') w.customers[cName].jodiRate = Number(j);
       if (p !== '') w.customers[cName].panaRate = Number(p);
@@ -980,19 +980,6 @@
     renderLineSettingsGrid();
     if (w.active) loadActiveCustomer();
     alert("✅ Applied to all customers!");
-  }
-
-  // Permanent customer order: stored inside each Group/Week document and synced to every device.
-  function getCustomerNamesInOrder(w) {
-    if (!w || !w.customers) return [];
-    if (!Array.isArray(w.customerOrder)) w.customerOrder = [];
-    const existing = new Set(Object.keys(w.customers));
-    // Keep saved order, remove deleted names, append only genuinely new names.
-    w.customerOrder = w.customerOrder.filter(name => existing.has(name));
-    Object.keys(w.customers).forEach(name => {
-      if (!w.customerOrder.includes(name)) w.customerOrder.push(name);
-    });
-    return w.customerOrder.slice();
   }
 
   function getActiveGroupData() {
@@ -1111,6 +1098,31 @@
     refreshAllUI();
   }
 
+  // Stable customer order is stored inside each Group/Week and synced with its data.
+  function getCustomerNames(w) {
+    if (!w || !w.customers) return [];
+    const actual = Object.keys(w.customers);
+    const saved = Array.isArray(w.customerOrder) ? w.customerOrder : [];
+    const seen = new Set();
+    const ordered = [];
+    saved.forEach(name => { if (Object.prototype.hasOwnProperty.call(w.customers, name) && !seen.has(name)) { seen.add(name); ordered.push(name); } });
+    actual.forEach(name => { if (!seen.has(name)) { seen.add(name); ordered.push(name); } });
+    w.customerOrder = ordered.slice();
+    return ordered;
+  }
+
+  function setCustomerNamesOrder(w, names) {
+    if (!w || !w.customers) return;
+    const actual = Object.keys(w.customers);
+    const seen = new Set();
+    w.customerOrder = [];
+    (names || []).concat(actual).forEach(name => {
+      if (Object.prototype.hasOwnProperty.call(w.customers, name) && !seen.has(name)) {
+        seen.add(name); w.customerOrder.push(name);
+      }
+    });
+  }
+
   function switchView(view) {
     document.getElementById('batchView').classList.toggle('hidden', view !== 'batch');
     document.getElementById('customerView').classList.toggle('hidden', view !== 'customer');
@@ -1161,7 +1173,7 @@
     const tbody = document.getElementById('batchTbody');
     tbody.innerHTML = '';
     const w = getActiveWeekData();
-    const keys = getCustomerNamesInOrder(w);
+    const keys = getCustomerNames(w);
     if (!keys.length) {
       tbody.innerHTML = '<tr><td colspan="5" style="padding:15px; color:#64748b;">No customers found. Add in Contacts tab.</td></tr>';
       return;
@@ -1216,7 +1228,7 @@
     const tbody = document.getElementById('contactTableBody');
     tbody.innerHTML = '';
     const w = getActiveWeekData();
-    const keys = getCustomerNamesInOrder(w);
+    const keys = getCustomerNames(w);
 
     keys.forEach((cName, idx) => {
       const tr = document.createElement('tr');
@@ -1244,33 +1256,31 @@
     const w = getActiveWeekData();
     let updated = 0;
     let added = 0;
+    const oldOrder = getCustomerNames(w).slice();
+    const renameMap = new Map();
 
     document.querySelectorAll('.edit-cust-name').forEach(input => {
       const oldName = input.getAttribute('data-old');
       const newName = input.value.trim();
-      if (newName && oldName && newName !== oldName) {
-        if (!w.customers[newName]) {
-          const order = getCustomerNamesInOrder(w);
-          const oldIndex = order.indexOf(oldName);
-          w.customers[newName] = w.customers[oldName];
-          delete w.customers[oldName];
-          if (oldIndex >= 0) order.splice(oldIndex, 1, newName);
-          w.customerOrder = order;
-          updated++;
-        }
+      if (newName && oldName && newName !== oldName && w.customers[oldName] && !w.customers[newName]) {
+        w.customers[newName] = w.customers[oldName];
+        delete w.customers[oldName];
+        renameMap.set(oldName, newName);
+        updated++;
       }
     });
 
+    const nextOrder = oldOrder.map(name => renameMap.get(name) || name);
     document.querySelectorAll('.new-cust-name').forEach(input => {
       const name = input.value.trim();
       if (name && !w.customers[name]) {
         w.customers[name] = { oldBal: 0, commRate: 17, jodiRate: 80, panaRate: 100, cashGiven: 0, rows: [] };
-        if (!Array.isArray(w.customerOrder)) w.customerOrder = getCustomerNamesInOrder(w);
-        if (!w.customerOrder.includes(name)) w.customerOrder.push(name);
+        nextOrder.push(name);
         added++;
       }
     });
 
+    setCustomerNamesOrder(w, nextOrder);
     if (updated > 0 || added > 0) {
       saveDBImmediate();
       refreshAllUI();
@@ -1286,8 +1296,8 @@
     if (confirm(`⚠️ Confirm delete customer [ ${cName} ]?`)) {
       const w = getActiveWeekData();
       delete w.customers[cName];
-      w.customerOrder = getCustomerNamesInOrder(w).filter(name => name !== cName);
-      w.active = getCustomerNamesInOrder(w)[0] || null;
+      setCustomerNamesOrder(w, getCustomerNames(w).filter(name => name !== cName));
+      w.active = getCustomerNames(w)[0] || null;
       saveDBImmediate();
       refreshAllUI();
       renderContactRows();
@@ -1299,7 +1309,7 @@
     const w = getActiveWeekData();
     const d = document.getElementById('customerDropdown');
     d.innerHTML = '';
-    const keys = getCustomerNamesInOrder(w);
+    const keys = getCustomerNames(w);
     const matched = keys.filter(name => name.toLowerCase().includes(term));
     if (matched.length > 0) {
       matched.forEach(c => {
@@ -1316,7 +1326,7 @@
     const w = getActiveWeekData();
     const d = document.getElementById('customerDropdown');
     d.innerHTML = '';
-    const keys = getCustomerNamesInOrder(w);
+    const keys = getCustomerNames(w);
     if (!keys.length) {
       document.getElementById('noCustomerBox').classList.remove('hidden');
       document.getElementById('mainEntryBox').classList.add('hidden');
@@ -1397,10 +1407,8 @@
     const w = getActiveWeekData();
     if (!w.active) return;
     if (confirm(`⚠️ Confirm delete customer [ ${w.active} ]?`)) {
-      const deletedName = w.active;
-      delete w.customers[deletedName];
-      w.customerOrder = getCustomerNamesInOrder(w).filter(name => name !== deletedName);
-      w.active = getCustomerNamesInOrder(w)[0] || null;
+      delete w.customers[w.active];
+      w.active = getCustomerNames(w)[0] || null;
       saveDBImmediate();
       refreshAllUI();
     }
@@ -1476,7 +1484,7 @@
     plusCol.innerHTML = ''; minusCol.innerHTML = '';
 
     const w = getActiveWeekData();
-    const keys = getCustomerNamesInOrder(w);
+    const keys = getCustomerNames(w);
 
     keys.forEach(k => {
       const res = computeCustomerSummary(w.customers[k]);
@@ -1494,7 +1502,7 @@
 
   function exportSheetToExcel() {
     const w = getActiveWeekData();
-    const keys = getCustomerNamesInOrder(w);
+    const keys = getCustomerNames(w);
     let csvContent = "data:text/csv;charset=utf-8,";
     csvContent += `Date: ${getTodayDDMM()},Group: ${db.currentGroup}\n`;
     csvContent += "Plus Customers,Plus Amount,Minus Customers,Minus Amount\n";
@@ -1612,7 +1620,7 @@
   function openDispatcherModal(mode) {
     if (window.kkUserRole === "operator" && mode !== "half") return alert("Operator can use Half Photo only.");
     const w = getActiveWeekData();
-    qList = getCustomerNamesInOrder(w);
+    qList = getCustomerNames(w);
     if (!qList.length) return alert("No customers found!");
     qIdx = 0; qMode = mode;
     document.getElementById('dispatcherModal').classList.remove('hidden');
@@ -1649,7 +1657,7 @@
   async function downloadAllPhotosZip(mode) {
     if (window.kkUserRole === "operator") return alert("ZIP export is available to Admin only.");
     const w = getActiveWeekData();
-    const keys = getCustomerNamesInOrder(w);
+    const keys = getCustomerNames(w);
     if (!keys.length) return alert("No customers!");
     const zip = new JSZip();
     alert("Generating ZIP images...");
@@ -1676,7 +1684,7 @@
     const container = document.getElementById('bulkCustomerList');
     container.innerHTML = '';
     const w = getActiveWeekData();
-    const keys = getCustomerNamesInOrder(w);
+    const keys = getCustomerNames(w);
     if (!keys.length) {
       container.innerHTML = `<div class="empty-state">No customers in ${db.currentGroup}.</div>`;
       return;
@@ -1770,6 +1778,7 @@
     document.getElementById('reportDateInput').value = getTodayDDMM();
     refreshAllUI();
     renderContactRows();
+    switchView("batch");
   };
 </script>
 
@@ -1786,7 +1795,7 @@ window.kkApplyRoleUI = function(role) {
   if (group) group.disabled = false;
   const report = document.getElementById("reportModeSelect");
   if (report && operator) report.value = "table";
-  if (operator) switchView("batch");
+  switchView("batch");
 };
 </script>
 
